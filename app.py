@@ -33,7 +33,6 @@ st.markdown(
         font-family: 'Inter', sans-serif;
     }
 
-    /* Clean light-canvas app feel */
     .stApp {
         background: #f4f7fb;
         color: #0f172a;
@@ -143,7 +142,7 @@ st.markdown(
         margin: 0 0 1.25rem 0;
     }
 
-    /* Trust / Metric Pills inside Hero */
+    /* Trust / Metric Pills */
     .kpi-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -216,15 +215,7 @@ st.markdown(
         padding: 0.22rem 0.7rem;
     }
 
-    /* Info & Empty State Cards */
-    .white-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 1.4rem 1.5rem;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-        margin-bottom: 1rem;
-    }
+    /* Empty Upload State */
     .empty-box {
         background: #ffffff;
         border: 2px dashed #cbd5e1;
@@ -241,7 +232,7 @@ st.markdown(
     .empty-box p {
         color: #64748b;
         font-size: 0.93rem;
-        max-width: 520px;
+        max-width: 560px;
         margin: 0 auto;
     }
 
@@ -340,7 +331,7 @@ st.markdown(
         margin-top: 1rem;
     }
 
-    /* Step cards in How It Works tab */
+    /* Step cards */
     .step-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -417,7 +408,7 @@ def get_embeddings():
 
 
 def build_vector_store(pdf_path: str):
-    """Loads a PDF, splits into overlapping chunks, and builds a FAISS index."""
+    """Loads any PDF (built-in sample or uploaded), splits into overlapping chunks, and builds a FAISS index."""
     embeddings = get_embeddings()
     loader = PyPDFLoader(pdf_path)
     pages = list(loader.lazy_load())
@@ -477,7 +468,8 @@ def ask_pdf(question: str, retriever, api_key: str):
     excerpts = [
         {
             "page": doc.metadata.get("page", 0) + 1,
-            "text": doc.page_content.strip()[:420] + ("..." if len(doc.page_content.strip()) > 420 else ""),
+            "text": doc.page_content.strip()[:420]
+            + ("..." if len(doc.page_content.strip()) > 420 else ""),
         }
         for doc in docs
     ]
@@ -560,20 +552,23 @@ with st.sidebar:
 
     st.markdown("#### 📂 Document Source")
     uploaded_file = st.file_uploader(
-        "Upload a PDF document",
+        "Upload a different PDF (optional)",
         type=["pdf"],
-        help="Processed in-memory for your current session.",
+        help="Leave empty to use the built-in default guide automatically.",
     )
 
     if sample_available:
         use_sample = st.checkbox(
-            "Use built-in sample guide",
+            "Use built-in sample PDF",
             value=uploaded_file is None,
+            disabled=uploaded_file is None,
+            help=f"Loads `{SAMPLE_PDF_PATH}` directly on startup.",
         )
     else:
         use_sample = False
-        if uploaded_file is None:
-            st.caption(f"Sample file `{SAMPLE_PDF_PATH}` not added yet. Upload a PDF above to start.")
+        st.caption(
+            f"Built-in file missing at `{SAMPLE_PDF_PATH}`. Add it to your repo so the app starts ready automatically."
+        )
 
     st.divider()
     st.markdown("#### 🔑 API Key")
@@ -585,7 +580,10 @@ with st.sidebar:
     )
     resolved_key, key_source = get_api_key(user_api_key)
     if resolved_key:
-        st.markdown(f'<span class="badge-green">● Connected · {html.escape(key_source)}</span>', unsafe_allow_html=True)
+        st.markdown(
+            f'<span class="badge-green">● Connected · {html.escape(key_source)}</span>',
+            unsafe_allow_html=True,
+        )
     else:
         st.markdown('<span class="badge-amber">● Missing GOOGLE_API_KEY</span>', unsafe_allow_html=True)
 
@@ -626,7 +624,7 @@ st.markdown(
         <div class="hero-eyebrow">DocuPulse AI · Retrieval-Augmented Generation</div>
         <div class="hero-heading">Ask Anything Inside Your PDF.</div>
         <p class="hero-desc">
-            Upload reports, research papers, or manuals to get verified, hallucination-free answers backed by exact page numbers and retrieved source passages.
+            Start chatting immediately with the built-in GenAI RAG guide—or upload your own PDF to get grounded answers backed by exact page numbers and source passages.
         </p>
         <div class="kpi-grid">
             <div class="kpi-pill">
@@ -651,21 +649,21 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Index Active PDF Only When Changed ---
+# --- Determine Active PDF (Default to Fixed Sample PDF) ---
 active_source = None
 doc_label = None
 pdf_path_to_load = None
-temp_path = None
 
 if uploaded_file is not None and not use_sample:
     active_source = f"upload:{uploaded_file.name}:{uploaded_file.size}"
     doc_label = uploaded_file.name
-elif sample_available and (use_sample or uploaded_file is None):
+elif sample_available:
     active_source = f"sample:{SAMPLE_PDF_PATH}"
     doc_label = os.path.basename(SAMPLE_PDF_PATH)
     pdf_path_to_load = SAMPLE_PDF_PATH
 
 if active_source and active_source != st.session_state.active_source:
+    temp_path = None
     with st.spinner(f"Indexing **{doc_label}** into FAISS vector store..."):
         try:
             if uploaded_file is not None and not use_sample:
@@ -724,10 +722,9 @@ with tab_chat:
             f"""
             <div class="empty-box">
                 <div style="font-size:2.4rem;">📄</div>
-                <h3>No document loaded yet</h3>
+                <h3>Default sample PDF not found in repo</h3>
                 <p>
-                    Upload any PDF in the left sidebar to index it and start asking questions.<br>
-                    To enable a permanent demo document, add <code>{SAMPLE_PDF_PATH}</code> to your GitHub repo.
+                    Upload <code>genai_rag_sample_guide.pdf</code> into the <code>data/</code> folder of your GitHub repo so it loads automatically on startup—or drop any PDF in the left sidebar right now.
                 </p>
             </div>
             """,
