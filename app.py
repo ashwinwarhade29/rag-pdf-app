@@ -1,3 +1,4 @@
+from datetime import datetime
 import html
 import os
 import re
@@ -46,6 +47,17 @@ QUICK_PROMPTS = [
     "What are the main conclusions or recommendations?",
 ]
 
+FOLLOW_UP_PROMPTS = [
+    "Explain that in simpler terms",
+    "Give a concrete example from the document",
+    "What are the key takeaways to remember?",
+]
+
+GREETING_WORDS = {
+    "hi", "hii", "hiii", "hey", "heyy", "hello", "hola", "namaste",
+    "good morning", "good afternoon", "good evening", "yo", "sup",
+}
+
 ARCHITECTURE_STEPS = [
     (
         "STEP 01",
@@ -71,7 +83,7 @@ ARCHITECTURE_STEPS = [
 
 
 # =============================================================================
-# 2. DESIGN SYSTEM (CSS)
+# 2. DESIGN SYSTEM (CSS — Theme-Safe High Contrast)
 # =============================================================================
 CUSTOM_CSS = """
 <style>
@@ -81,6 +93,8 @@ CUSTOM_CSS = """
     --dp-navy: #0b1628;
     --dp-navy-surface: #13223b;
     --dp-navy-border: rgba(148, 163, 184, 0.16);
+    --dp-ink: #0f172a;
+    --dp-ink-body: #1e293b;
     --dp-slate-700: #334155;
     --dp-slate-600: #475569;
     --dp-slate-500: #64748b;
@@ -92,6 +106,17 @@ CUSTOM_CSS = """
     --dp-primary-dark: #1d4ed8;
     --dp-primary-soft: #eff6ff;
     --dp-primary-border: #bfdbfe;
+    --dp-success-bg: #dcfce7;
+    --dp-success-fg: #166534;
+    --dp-success-bd: #86efac;
+    --dp-warn-bg: #fef3c7;
+    --dp-warn-fg: #92400e;
+    --dp-warn-bd: #fcd34d;
+}
+
+@keyframes dpFadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 /* --- Base & Layout --- */
@@ -101,7 +126,7 @@ html, body, [class*="css"] {
 
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
     background: var(--dp-canvas) !important;
-    color: #0f172a !important;
+    color: var(--dp-ink) !important;
     overflow-x: hidden;
 }
 
@@ -136,17 +161,44 @@ section[data-testid="stMain"] [data-testid="stVerticalBlock"] {
     gap: 0.85rem !important;
 }
 
-section[data-testid="stMain"] p,
-section[data-testid="stMain"] li,
-section[data-testid="stMain"] h1,
-section[data-testid="stMain"] h2,
-section[data-testid="stMain"] h3,
-section[data-testid="stMain"] h4,
+/* Force crisp dark text across main light canvas (overrides browser Dark Theme) */
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"],
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] em,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] h1,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] h2,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] h3,
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] h4,
 section[data-testid="stMain"] label {
-    color: #0f172a !important;
+    color: var(--dp-ink-body) !important;
+}
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong {
+    color: var(--dp-ink) !important;
+}
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] code {
+    background: #eff6ff !important;
+    color: #1e40af !important;
+    border: 1px solid #bfdbfe !important;
+    border-radius: 5px !important;
+    padding: 0.08rem 0.35rem !important;
+    font-size: 0.86em !important;
+}
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] a {
+    color: var(--dp-primary) !important;
+    text-decoration: underline !important;
+}
+section[data-testid="stMain"] [data-testid="stMarkdownContainer"] blockquote {
+    border-left: 3px solid var(--dp-primary) !important;
+    background: #f8fafc !important;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 0 8px 8px 0 !important;
+    color: var(--dp-slate-700) !important;
 }
 
-/* --- Sidebar (properly collapsible + dark-theme readable) --- */
+/* --- Sidebar (collapsible + dark theme readable) --- */
 section[data-testid="stSidebar"] {
     background: var(--dp-navy) !important;
     border-right: 1px solid var(--dp-navy-border);
@@ -364,8 +416,9 @@ section[data-testid="stSidebar"] [data-testid="stTextInput"] button {
     border: none !important;
 }
 
-/* Clear conversation button */
-section[data-testid="stSidebar"] .stButton > button {
+/* Sidebar action buttons */
+section[data-testid="stSidebar"] .stButton > button,
+section[data-testid="stSidebar"] .stDownloadButton > button {
     background: rgba(255, 255, 255, 0.06) !important;
     color: #f1f5f9 !important;
     border: 1px solid rgba(148, 163, 184, 0.25) !important;
@@ -373,7 +426,8 @@ section[data-testid="stSidebar"] .stButton > button {
     font-size: 0.8rem !important;
     font-weight: 600 !important;
 }
-section[data-testid="stSidebar"] .stButton > button:hover {
+section[data-testid="stSidebar"] .stButton > button:hover,
+section[data-testid="stSidebar"] .stDownloadButton > button:hover {
     background: rgba(255, 255, 255, 0.12) !important;
     border-color: rgba(191, 219, 254, 0.45) !important;
 }
@@ -406,7 +460,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     color: #ffffff; display: flex; align-items: center; justify-content: center;
     font-size: 0.92rem; font-weight: 800;
 }
-.dp-brand-name { font-size: 1.02rem; font-weight: 800; color: #0f172a; }
+.dp-brand-name { font-size: 1.02rem; font-weight: 800; color: var(--dp-ink); }
 .dp-brand-tag {
     font-size: 0.68rem; font-weight: 700; color: var(--dp-primary-dark);
     background: var(--dp-primary-soft); border: 1px solid var(--dp-primary-border);
@@ -465,7 +519,7 @@ section[data-testid="stMain"] .dp-hero .dp-hero-desc {
 .dp-kpi-label { font-size: 0.68rem; color: #bfdbfe !important; margin-bottom: 0.14rem; }
 .dp-kpi-val { font-size: 0.84rem; font-weight: 700; color: #ffffff !important; }
 
-/* --- Tabs (clear contrast + blue primary highlight) --- */
+/* --- Tabs --- */
 section[data-testid="stMain"] div[data-baseweb="tab-list"] {
     border-bottom: 1px solid var(--dp-border) !important;
     gap: 0.5rem;
@@ -518,7 +572,7 @@ section[data-testid="stMain"] div[data-baseweb="tab-highlight"] {
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
 }
 .dp-doc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.dp-doc-title { font-size: 0.96rem; font-weight: 700; color: #0f172a; }
+.dp-doc-title { font-size: 0.96rem; font-weight: 700; color: var(--dp-ink); }
 .dp-doc-sub { font-size: 0.78rem; color: var(--dp-slate-500); margin: 0.25rem 0 0.5rem 0; }
 .dp-doc-preview {
     font-size: 0.83rem; color: var(--dp-slate-700); background: #f8fafc;
@@ -527,25 +581,30 @@ section[data-testid="stMain"] div[data-baseweb="tab-highlight"] {
 .dp-doc-hint { font-size: 0.77rem; color: var(--dp-slate-600); margin-top: 0.5rem; }
 .dp-badge-ok {
     display: inline-flex; align-items: center; gap: 0.3rem;
-    font-size: 0.71rem; font-weight: 700; color: #166534;
-    background: #dcfce7; border: 1px solid #86efac; border-radius: 999px; padding: 0.18rem 0.65rem;
+    font-size: 0.71rem; font-weight: 700; color: var(--dp-success-fg);
+    background: var(--dp-success-bg); border: 1px solid var(--dp-success-bd);
+    border-radius: 999px; padding: 0.18rem 0.65rem;
 }
 
-/* --- Quick Prompts (multi-line wrap, no ellipsis cutoff) --- */
+/* --- Quick Prompt & Follow-Up Buttons --- */
 div[data-testid="stHorizontalBlock"] .stButton > button {
     background: var(--dp-surface) !important;
-    color: #0f172a !important;
+    color: var(--dp-ink) !important;
     border: 1px solid var(--dp-border-strong) !important;
     border-radius: 10px !important;
     font-size: 0.81rem !important;
     font-weight: 600 !important;
-    padding: 0.65rem 0.85rem !important;
+    padding: 0.6rem 0.85rem !important;
     text-align: left !important;
     white-space: normal !important;
     height: auto !important;
-    min-height: 3.4rem !important;
+    min-height: 3.2rem !important;
     line-height: 1.35 !important;
     transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+div[data-testid="stHorizontalBlock"] .stButton > button p,
+div[data-testid="stHorizontalBlock"] .stButton > button span {
+    color: var(--dp-ink) !important;
 }
 div[data-testid="stHorizontalBlock"] .stButton > button:hover {
     transform: translateY(-1px);
@@ -553,23 +612,120 @@ div[data-testid="stHorizontalBlock"] .stButton > button:hover {
     color: var(--dp-primary) !important;
     background: var(--dp-primary-soft) !important;
 }
+div[data-testid="stHorizontalBlock"] .stButton > button:hover p,
+div[data-testid="stHorizontalBlock"] .stButton > button:hover span {
+    color: var(--dp-primary) !important;
+}
 
-/* --- Chat Bubbles & Excerpts --- */
+.dp-followup-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dp-slate-500) !important;
+    margin: 0.25rem 0 0.15rem 0;
+}
+
+/* --- Chat Bubbles (High-Contrast, Theme-Safe) --- */
 [data-testid="stChatMessage"] {
     background: var(--dp-surface) !important;
     border: 1px solid var(--dp-border) !important;
+    border-left: 4px solid var(--dp-primary) !important;
     border-radius: 14px !important;
-    padding: 1rem 1.2rem !important;
-    margin-bottom: 0.8rem !important;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+    padding: 1rem 1.25rem !important;
+    margin-bottom: 0.85rem !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
     width: 100% !important;
     box-sizing: border-box !important;
+    animation: dpFadeUp 0.22s ease-out;
 }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
     background: var(--dp-primary-soft) !important;
     border-color: var(--dp-primary-border) !important;
+    border-left: 4px solid #3b82f6 !important;
 }
-.dp-source-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.7rem 0 0.65rem 0; }
+
+/* Explicitly force dark readable text inside EVERY chat bubble */
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"],
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] span,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] div,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] em,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h1,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h2,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h3,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h4 {
+    color: var(--dp-ink-body) !important;
+    opacity: 1 !important;
+    font-size: 0.94rem;
+    line-height: 1.62;
+}
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] strong {
+    color: var(--dp-ink) !important;
+    font-weight: 700 !important;
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] p,
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] span {
+    color: #0f172a !important;
+    font-weight: 500 !important;
+}
+
+/* Message header row: Role + timestamp + grounded badge */
+.dp-msg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.42rem;
+}
+.dp-msg-role {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--dp-ink) !important;
+}
+.dp-msg-time {
+    font-size: 0.71rem;
+    color: var(--dp-slate-500) !important;
+}
+.dp-pill-grounded,
+.dp-pill-miss,
+.dp-pill-latency {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+}
+.dp-pill-grounded {
+    color: var(--dp-success-fg) !important;
+    background: var(--dp-success-bg);
+    border: 1px solid var(--dp-success-bd);
+}
+.dp-pill-miss {
+    color: var(--dp-warn-fg) !important;
+    background: var(--dp-warn-bg);
+    border: 1px solid var(--dp-warn-bd);
+}
+.dp-pill-latency {
+    color: var(--dp-slate-600) !important;
+    background: #f1f5f9;
+    border: 1px solid var(--dp-border);
+}
+
+/* Source citations bar */
+.dp-source-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.75rem 0 0.6rem 0;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--dp-border);
+}
 .dp-source-label { font-size: 0.76rem; font-weight: 600; color: var(--dp-slate-600) !important; }
 .dp-page-pill {
     font-size: 0.72rem; font-weight: 700; color: var(--dp-primary-dark) !important;
@@ -578,6 +734,7 @@ div[data-testid="stHorizontalBlock"] .stButton > button:hover {
 }
 .dp-source-file-tag { font-size: 0.72rem; color: var(--dp-slate-500) !important; margin-left: auto; }
 
+/* Excerpt expander (explicit dark ink in both Light & Dark theme) */
 section[data-testid="stMain"] [data-testid="stExpander"],
 section[data-testid="stMain"] [data-testid="stExpander"] details {
     width: 100% !important;
@@ -585,16 +742,31 @@ section[data-testid="stMain"] [data-testid="stExpander"] details {
     border: 1px solid var(--dp-border-strong) !important;
     border-radius: 10px !important;
     box-shadow: none !important;
+    overflow: hidden !important;
 }
-section[data-testid="stMain"] [data-testid="stExpander"] summary {
+section[data-testid="stMain"] [data-testid="stExpander"] summary,
+section[data-testid="stMain"] [data-testid="stExpander"] summary p,
+section[data-testid="stMain"] [data-testid="stExpander"] summary span,
+section[data-testid="stMain"] [data-testid="stExpander"] summary div {
     background: #f1f5f9 !important;
-    color: #0f172a !important;
-    padding: 0.6rem 0.9rem !important;
+    color: var(--dp-ink) !important;
+    opacity: 1 !important;
     font-weight: 600 !important;
     font-size: 0.83rem !important;
 }
+section[data-testid="stMain"] [data-testid="stExpander"] summary {
+    padding: 0.6rem 0.9rem !important;
+}
+section[data-testid="stMain"] [data-testid="stExpander"] summary:hover {
+    background: #e2e8f0 !important;
+}
+section[data-testid="stMain"] [data-testid="stExpander"] summary svg {
+    color: var(--dp-slate-700) !important;
+    fill: var(--dp-slate-700) !important;
+}
 section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
     padding: 12px !important;
+    background: var(--dp-surface) !important;
 }
 .dp-excerpt-list { display: flex; flex-direction: column; gap: 12px; }
 .dp-excerpt-card {
@@ -650,9 +822,10 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 [data-testid="stChatInput"] textarea {
-    color: #0f172a !important;
+    color: var(--dp-ink) !important;
     background: var(--dp-surface) !important;
     font-size: 0.92rem !important;
+    caret-color: var(--dp-primary) !important;
 }
 [data-testid="stChatInput"] textarea::placeholder {
     color: var(--dp-slate-500) !important;
@@ -666,7 +839,7 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
 [data-testid="stChatInput"] button:hover { background: var(--dp-primary-dark) !important; }
 [data-testid="stChatInput"] button svg { fill: #ffffff !important; color: #ffffff !important; }
 
-/* --- Architecture Cards (prevents awkward mid-word wrapping) --- */
+/* --- Architecture Cards --- */
 .dp-step-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -682,7 +855,7 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
     background: var(--dp-primary-soft); display: inline-block;
     padding: 0.14rem 0.5rem; border-radius: 999px; margin-bottom: 0.4rem;
 }
-.dp-step-title { font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem; }
+.dp-step-title { font-size: 0.9rem; font-weight: 700; color: var(--dp-ink); margin-bottom: 0.25rem; }
 .dp-step-desc { font-size: 0.8rem; color: var(--dp-slate-600); line-height: 1.5; }
 
 .dp-empty-box {
@@ -714,7 +887,7 @@ def inject_styles() -> None:
 # =============================================================================
 class RAGResponse(BaseModel):
     answer: str = Field(
-        description="Clear, concise answer grounded strictly in the provided context."
+        description="Clear, well-structured answer grounded strictly in the provided context."
     )
     found_in_context: bool = Field(
         description="True if the answer was found in the context, False otherwise."
@@ -722,9 +895,9 @@ class RAGResponse(BaseModel):
 
 
 RAG_PROMPT = ChatPromptTemplate.from_template(
-    """You are DocuPulse AI, a reliable document intelligence assistant.
+    """You are DocuPulse AI, a helpful and reliable document intelligence assistant.
 Answer the user's question using ONLY the context below.
-Use clear Markdown (short paragraphs or bullet points) when helpful.
+Use clear Markdown (short paragraphs, bold key terms, or bullet points) so the answer is easy to scan.
 If the answer is not in the context, say "I could not find this information in the provided document." and set found_in_context to False.
 
 Context:
@@ -799,6 +972,31 @@ def get_api_key(sidebar_key: str) -> tuple[str | None, str]:
     return None, "Not Configured"
 
 
+def is_greeting(text: str) -> bool:
+    """Detect short casual greetings so the bot responds warmly instead of failing retrieval."""
+    cleaned = re.sub(r"[^a-zA-Z\s]", "", text).strip().lower()
+    return cleaned in GREETING_WORDS
+
+
+def current_timestamp() -> str:
+    return datetime.now().strftime("%I:%M %p").lstrip("0")
+
+
+def export_chat_markdown(messages: list[dict], doc_name: str) -> str:
+    """Build a clean Markdown export of the conversation."""
+    lines = [f"# DocuPulse AI Chat — {doc_name}", ""]
+    for msg in messages:
+        role_label = "You" if msg["role"] == "user" else "DocuPulse AI"
+        ts = f" ({msg['timestamp']})" if msg.get("timestamp") else ""
+        lines.append(f"### {role_label}{ts}")
+        lines.append(msg["content"])
+        if msg.get("sources"):
+            pages = ", ".join(f"Page {p}" for p in msg["sources"])
+            lines.append(f"\n*Cited from: {pages}*")
+        lines.append("")
+    return "\n".join(lines)
+
+
 # =============================================================================
 # 5. RAG PIPELINE
 # =============================================================================
@@ -842,7 +1040,26 @@ def format_docs(docs) -> str:
 
 
 def ask_pdf(question: str, retriever, api_key: str, active_doc_name: str) -> dict:
-    """Retrieve relevant chunks and generate a strictly grounded response."""
+    """Retrieve relevant chunks and generate a strictly grounded response with metadata."""
+    start = time.perf_counter()
+
+    if is_greeting(question):
+        return {
+            "answer": (
+                f"Hi! I'm **DocuPulse AI**, ready to answer questions about "
+                f"**{active_doc_name}**.\n\n"
+                "Try asking for a summary, key concepts, definitions, or specific takeaways — "
+                "I'll cite the exact page numbers for every answer."
+            ),
+            "source_pages": [],
+            "excerpts": [],
+            "source_file": active_doc_name,
+            "found": True,
+            "is_greeting": True,
+            "latency": round(time.perf_counter() - start, 2),
+            "error": None,
+        }
+
     docs = retriever.invoke(question)
     if not docs:
         return {
@@ -850,6 +1067,9 @@ def ask_pdf(question: str, retriever, api_key: str, active_doc_name: str) -> dic
             "source_pages": [],
             "excerpts": [],
             "source_file": active_doc_name,
+            "found": False,
+            "is_greeting": False,
+            "latency": round(time.perf_counter() - start, 2),
             "error": None,
         }
 
@@ -877,6 +1097,9 @@ def ask_pdf(question: str, retriever, api_key: str, active_doc_name: str) -> dic
             "source_pages": pages if response.found_in_context else [],
             "excerpts": excerpts if response.found_in_context else [],
             "source_file": active_doc_name,
+            "found": response.found_in_context,
+            "is_greeting": False,
+            "latency": round(time.perf_counter() - start, 2),
             "error": None,
         }
     except Exception as exc:
@@ -890,6 +1113,9 @@ def ask_pdf(question: str, retriever, api_key: str, active_doc_name: str) -> dic
                 "source_pages": [],
                 "excerpts": [],
                 "source_file": active_doc_name,
+                "found": False,
+                "is_greeting": False,
+                "latency": round(time.perf_counter() - start, 2),
                 "error": "rate_limit",
             }
         return {
@@ -897,6 +1123,9 @@ def ask_pdf(question: str, retriever, api_key: str, active_doc_name: str) -> dic
             "source_pages": [],
             "excerpts": [],
             "source_file": active_doc_name,
+            "found": False,
+            "is_greeting": False,
+            "latency": round(time.perf_counter() - start, 2),
             "error": "general",
         }
 
@@ -980,6 +1209,21 @@ def render_sidebar(sample_available: bool, sample_display_name: str):
             )
 
         st.divider()
+        msg_count = len(st.session_state.messages)
+        if msg_count > 0:
+            st.caption(f"💬 {msg_count} messages in this session")
+            export_md = export_chat_markdown(
+                st.session_state.messages,
+                clean_display_name(st.session_state.active_doc_name),
+            )
+            st.download_button(
+                "Export chat (.md)",
+                data=export_md,
+                file_name="docupulse_chat.md",
+                mime="text/markdown",
+                use_container_width=True,
+            )
+
         if st.button("Clear conversation", use_container_width=True):
             st.session_state.messages = []
             st.rerun()
@@ -1105,9 +1349,41 @@ def render_quick_prompts() -> None:
     st.markdown("**Quick prompts to start the conversation:**")
     cols = st.columns(len(QUICK_PROMPTS))
     for col, text in zip(cols, QUICK_PROMPTS):
-        if col.button(f"✨ {text}", use_container_width=True):
+        if col.button(f"✨ {text}", key=f"qp_{text[:20]}", use_container_width=True):
             st.session_state.pending_question = text
             st.rerun()
+
+
+def render_follow_up_prompts() -> None:
+    st.markdown('<div class="dp-followup-label">Suggested follow-ups</div>', unsafe_allow_html=True)
+    cols = st.columns(len(FOLLOW_UP_PROMPTS))
+    for col, text in zip(cols, FOLLOW_UP_PROMPTS):
+        if col.button(f"↪ {text}", key=f"fu_{len(st.session_state.messages)}_{text[:16]}", use_container_width=True):
+            st.session_state.pending_question = text
+            st.rerun()
+
+
+def render_message_meta(role: str, timestamp: str = "", found: bool | None = None, latency: float | None = None, is_greeting_msg: bool = False) -> None:
+    role_label = "You" if role == "user" else "DocuPulse AI"
+    ts_html = f'<span class="dp-msg-time">· {html.escape(timestamp)}</span>' if timestamp else ""
+    badges = ""
+    if role == "assistant":
+        if is_greeting_msg:
+            badges += '<span class="dp-pill-grounded">● Ready</span>'
+        elif found is True:
+            badges += '<span class="dp-pill-grounded">● Grounded</span>'
+        elif found is False:
+            badges += '<span class="dp-pill-miss">● Not in document</span>'
+        if latency is not None and not is_greeting_msg:
+            badges += f'<span class="dp-pill-latency">⏱ {latency:.1f}s</span>'
+
+    st.markdown(
+        f'<div class="dp-msg-meta">'
+        f'<span class="dp-msg-role">{role_label}</span>'
+        f'{ts_html}{badges}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_sources(
@@ -1131,7 +1407,7 @@ def render_sources(
         )
 
     if excerpts:
-        with st.expander("View retrieved source excerpts"):
+        with st.expander(f"View {len(excerpts)} retrieved source excerpts"):
             cards_html = []
             for ex in excerpts:
                 ex_file = clean_display_name(ex.get("file") or display_file)
@@ -1162,6 +1438,13 @@ def render_chat_history(messages: list[dict], fallback_doc_name: str) -> None:
     for msg in messages:
         avatar = "🧑" if msg["role"] == "user" else "📘"
         with st.chat_message(msg["role"], avatar=avatar):
+            render_message_meta(
+                role=msg["role"],
+                timestamp=msg.get("timestamp", ""),
+                found=msg.get("found"),
+                latency=msg.get("latency"),
+                is_greeting_msg=msg.get("is_greeting", False),
+            )
             st.markdown(msg["content"])
             if msg["role"] == "assistant":
                 render_sources(
@@ -1293,6 +1576,10 @@ def main() -> None:
                 render_quick_prompts()
             render_chat_history(st.session_state.messages, active_doc_display)
 
+            last_msg = st.session_state.messages[-1] if st.session_state.messages else None
+            if last_msg and last_msg["role"] == "assistant" and last_msg.get("found") and not last_msg.get("is_greeting"):
+                render_follow_up_prompts()
+
     if st.session_state.retriever is None:
         return
 
@@ -1305,16 +1592,23 @@ def main() -> None:
         return
 
     api_key, _ = get_api_key(user_api_key)
-    if not api_key:
+    if not api_key and not is_greeting(question):
         st.error(
             "Missing Gemini API key. Add `GOOGLE_API_KEY = \"your_key\"` under "
             "Streamlit Cloud → Manage app → Settings → Secrets, or paste one in the sidebar."
         )
         st.stop()
 
-    st.session_state.messages.append({"role": "user", "content": question})
+    user_ts = current_timestamp()
+    st.session_state.messages.append({
+        "role": "user",
+        "content": question,
+        "timestamp": user_ts,
+    })
+
     with tab_chat:
         with st.chat_message("user", avatar="🧑"):
+            render_message_meta("user", user_ts)
             st.markdown(question)
 
         with st.chat_message("assistant", avatar="📘"):
@@ -1322,9 +1616,17 @@ def main() -> None:
                 result = ask_pdf(
                     question,
                     st.session_state.retriever,
-                    api_key,
+                    api_key or "",
                     active_doc_display,
                 )
+            assistant_ts = current_timestamp()
+            render_message_meta(
+                "assistant",
+                assistant_ts,
+                found=result["found"],
+                latency=result["latency"],
+                is_greeting_msg=result["is_greeting"],
+            )
             st.markdown(result["answer"])
             render_sources(
                 result["source_pages"],
@@ -1332,15 +1634,18 @@ def main() -> None:
                 result["source_file"],
             )
 
-    st.session_state.messages.append(
-        {
-            "role": "assistant",
-            "content": result["answer"],
-            "sources": result["source_pages"],
-            "excerpts": result["excerpts"],
-            "source_file": result["source_file"],
-        }
-    )
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": result["answer"],
+        "sources": result["source_pages"],
+        "excerpts": result["excerpts"],
+        "source_file": result["source_file"],
+        "found": result["found"],
+        "is_greeting": result["is_greeting"],
+        "latency": result["latency"],
+        "timestamp": assistant_ts,
+    })
+    st.rerun()
 
 
 if __name__ == "__main__":
