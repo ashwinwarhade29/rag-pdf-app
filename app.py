@@ -66,7 +66,7 @@ def find_sample_pdf() -> Path | None:
     return pdfs[0] if pdfs else None
 
 
-# --- Clean, Realistic SaaS Design System ---
+# --- Cohesive SaaS Design System (Full-Width Collapse, Zero Extra Lines) ---
 st.markdown(
     """
     <style>
@@ -99,7 +99,6 @@ st.markdown(
         overflow-x: hidden;
     }
 
-    /* Dark slate top bar so Streamlit toolbar icons stay sharp */
     header[data-testid="stHeader"] {
         background: var(--dp-navy) !important;
         border-bottom: 1px solid var(--dp-navy-border);
@@ -114,11 +113,18 @@ st.markdown(
     }
     footer { visibility: hidden; }
 
-    /* Main content column */
+    /* Expand smoothly to fill entire width when sidebar is closed */
+    [data-testid="stMainBlockContainer"],
     .block-container {
-        max-width: 1040px;
-        padding: 3.9rem 1.5rem 6.2rem 1.5rem;
-        box-sizing: border-box;
+        width: 100% !important;
+        max-width: 1200px !important;
+        margin: 0 auto !important;
+        padding: 3.6rem 1.5rem 5.4rem 1.5rem !important;
+        box-sizing: border-box !important;
+    }
+
+    section[data-testid="stMain"] [data-testid="stVerticalBlock"] {
+        gap: 0.85rem !important;
     }
 
     section[data-testid="stMain"] p,
@@ -131,23 +137,16 @@ st.markdown(
         color: #0f172a !important;
     }
 
-    /* ============================================================
-       SIDEBAR — Clean, Compact, No Overlap
-       ============================================================ */
+    /* --- Sidebar --- */
     section[data-testid="stSidebar"] {
         background: var(--dp-navy) !important;
         border-right: 1px solid var(--dp-navy-border);
         width: 280px !important;
         min-width: 270px !important;
-        max-width: 285px !important;
+        max-width: 290px !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
         padding: 0.95rem 1rem 0.75rem 1rem !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-        overflow-y: auto !important;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
     }
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
         gap: 0.55rem !important;
@@ -164,18 +163,16 @@ st.markdown(
         fill: #cbd5e1 !important;
     }
     section[data-testid="stSidebar"] hr {
-        margin: 0.4rem 0 !important;
+        margin: 0.35rem 0 !important;
         border-color: var(--dp-navy-border) !important;
     }
 
-    /* Sidebar brand block */
     .dp-sb-header {
         display: flex;
         align-items: center;
         gap: 0.6rem;
         padding-bottom: 0.65rem;
         border-bottom: 1px solid var(--dp-navy-border);
-        margin-bottom: 0.1rem;
     }
     .dp-sb-logo {
         width: 34px;
@@ -189,33 +186,26 @@ st.markdown(
         justify-content: center;
         font-size: 1rem;
         font-weight: 800;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
     }
     .dp-sb-brand {
         font-size: 1.05rem;
         font-weight: 800;
         color: #f8fafc;
         line-height: 1.15;
-        letter-spacing: -0.02em;
     }
     .dp-sb-sub {
         font-size: 0.72rem;
         color: #93c5fd;
-        font-weight: 500;
         margin-top: 2px;
     }
-
-    /* Sidebar section headers */
     .dp-sb-section {
         font-size: 0.68rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: #94a3b8;
-        margin: 0.25rem 0 0.05rem 0;
+        margin-top: 0.2rem;
     }
-
-    /* Active doc mini-pill in sidebar */
     .dp-sb-doc-pill {
         background: var(--dp-navy-surface);
         border: 1px solid var(--dp-navy-border);
@@ -223,7 +213,6 @@ st.markdown(
         padding: 0.55rem 0.72rem;
         font-size: 0.77rem;
         color: #e2e8f0;
-        line-height: 1.4;
         word-break: break-word;
     }
     .dp-sb-doc-meta {
@@ -231,45 +220,18 @@ st.markdown(
         color: #94a3b8;
         margin-top: 2px;
     }
-
-    /* Compact file uploader inside sidebar */
-    section[data-testid="stSidebar"] [data-testid="stFileUploader"] {
-        margin-top: 0.05rem !important;
-    }
     section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
         background: var(--dp-navy-surface) !important;
         border: 1px dashed rgba(148, 163, 184, 0.35) !important;
         border-radius: 10px !important;
         padding: 0.55rem 0.7rem !important;
-        gap: 0.35rem !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]:hover {
-        border-color: #60a5fa !important;
-        background: rgba(37, 99, 235, 0.12) !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] div > small {
-        color: #94a3b8 !important;
-        font-size: 0.7rem !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] div > span {
-        color: #e2e8f0 !important;
-        font-size: 0.76rem !important;
-        font-weight: 500 !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
         background: var(--dp-primary) !important;
         border: none !important;
         color: #ffffff !important;
-        font-size: 0.76rem !important;
-        font-weight: 600 !important;
-        padding: 0.3rem 0.75rem !important;
         border-radius: 7px !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {
-        background: var(--dp-primary-dark) !important;
-    }
-
-    /* Sidebar status badges — proper separation above expander */
     .dp-sb-status-ok,
     .dp-sb-status-warn {
         display: flex;
@@ -281,10 +243,7 @@ st.markdown(
         font-weight: 600;
         border-radius: 9px;
         padding: 0.45rem 0.7rem;
-        margin-top: 0.15rem !important;
-        margin-bottom: 0.6rem !important;
-        position: relative;
-        z-index: 1;
+        margin-bottom: 0.55rem !important;
     }
     .dp-sb-status-ok {
         color: #86efac;
@@ -296,38 +255,18 @@ st.markdown(
         background: rgba(217, 119, 6, 0.16);
         border: 1px solid rgba(251, 191, 36, 0.3);
     }
-
-    /* Sidebar expander (for optional API key override) */
-    section[data-testid="stSidebar"] [data-testid="stExpander"] {
-        margin-top: 0.25rem !important;
-        position: relative;
-        z-index: 0;
-    }
     section[data-testid="stSidebar"] [data-testid="stExpander"],
     section[data-testid="stSidebar"] [data-testid="stExpander"] details {
         background: var(--dp-navy-surface) !important;
         border: 1px solid var(--dp-navy-border) !important;
         border-radius: 10px !important;
-        overflow: hidden !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stExpander"] details > summary,
-    section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+    section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+    section[data-testid="stSidebar"] [data-testid="stExpander"] summary span {
         background: transparent !important;
         color: #e2e8f0 !important;
-        padding: 0.5rem 0.72rem !important;
         font-size: 0.78rem !important;
-        font-weight: 500 !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stExpander"] summary span,
-    section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {
-        color: #e2e8f0 !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-        background: transparent !important;
-        padding: 0.25rem 0.72rem 0.68rem 0.72rem !important;
-    }
-
-    /* Seamless dark styling for password input + eye icon button */
     section[data-testid="stSidebar"] [data-testid="stTextInput"] > div,
     section[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="input"],
     section[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="base-input"] {
@@ -340,18 +279,11 @@ st.markdown(
         background: transparent !important;
         border: none !important;
         color: #f8fafc !important;
-        padding: 0.38rem 0.6rem !important;
-        font-size: 0.8rem !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder {
-        color: #64748b !important;
     }
     section[data-testid="stSidebar"] [data-testid="stTextInput"] button {
         background: transparent !important;
         border: none !important;
     }
-
-    /* Sidebar Clear button */
     section[data-testid="stSidebar"] .stButton > button {
         background: rgba(255, 255, 255, 0.06) !important;
         color: #f1f5f9 !important;
@@ -359,31 +291,17 @@ st.markdown(
         border-radius: 9px !important;
         font-size: 0.8rem !important;
         font-weight: 600 !important;
-        padding: 0.42rem 0.75rem !important;
-        transition: all 0.15s ease;
     }
-    section[data-testid="stSidebar"] .stButton > button:hover {
-        background: rgba(239, 68, 68, 0.16) !important;
-        border-color: rgba(248, 113, 113, 0.5) !important;
-        color: #fecaca !important;
-    }
-
     .dp-sb-footer {
         font-size: 0.71rem;
         color: #64748b;
         text-align: center;
         padding-top: 0.5rem;
         border-top: 1px solid var(--dp-navy-border);
-        margin-top: 0.35rem;
     }
-    .dp-sb-footer strong {
-        color: #cbd5e1;
-        font-weight: 600;
-    }
+    .dp-sb-footer strong { color: #cbd5e1; }
 
-    /* ============================================================
-       MAIN WORKSPACE — Topbar, Hero, Cards, Chat, Citations
-       ============================================================ */
+    /* --- Top Navbar --- */
     .dp-topbar {
         display: flex;
         align-items: center;
@@ -392,204 +310,122 @@ st.markdown(
         background: var(--dp-surface);
         border: 1px solid var(--dp-border);
         border-radius: 12px;
-        padding: 0.68rem 1.15rem;
-        margin-bottom: 0.9rem;
+        padding: 0.65rem 1.15rem;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .dp-brand-left {
-        display: flex;
-        align-items: center;
-        gap: 0.55rem;
-        min-width: 0;
-    }
+    .dp-brand-left { display: flex; align-items: center; gap: 0.55rem; }
     .dp-brand-logo {
-        width: 30px;
-        height: 30px;
-        flex-shrink: 0;
-        border-radius: 8px;
+        width: 30px; height: 30px; border-radius: 8px;
         background: linear-gradient(135deg, var(--dp-primary) 0%, #4f46e5 100%);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.92rem;
-        font-weight: 800;
+        color: #ffffff; display: flex; align-items: center; justify-content: center;
+        font-size: 0.92rem; font-weight: 800;
     }
-    .dp-brand-name {
-        font-size: 1.02rem;
-        font-weight: 800;
-        color: #0f172a;
-        letter-spacing: -0.02em;
-        white-space: nowrap;
-    }
+    .dp-brand-name { font-size: 1.02rem; font-weight: 800; color: #0f172a; }
     .dp-brand-tag {
-        font-size: 0.68rem;
-        font-weight: 700;
-        color: var(--dp-primary-dark);
-        background: var(--dp-primary-soft);
-        border: 1px solid var(--dp-primary-border);
-        padding: 0.1rem 0.5rem;
-        border-radius: 999px;
-        white-space: nowrap;
+        font-size: 0.68rem; font-weight: 700; color: var(--dp-primary-dark);
+        background: var(--dp-primary-soft); border: 1px solid var(--dp-primary-border);
+        padding: 0.1rem 0.5rem; border-radius: 999px;
     }
-    .dp-nav-links {
-        display: flex;
-        gap: 1.15rem;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--dp-slate-500);
-        white-space: nowrap;
-    }
-    .dp-nav-active {
-        color: var(--dp-primary);
-        border-bottom: 2px solid var(--dp-primary);
-        padding-bottom: 0.12rem;
-    }
+    .dp-nav-links { display: flex; gap: 1.15rem; font-size: 0.82rem; font-weight: 600; color: var(--dp-slate-500); }
+    .dp-nav-active { color: var(--dp-primary); border-bottom: 2px solid var(--dp-primary); padding-bottom: 0.12rem; }
 
-    /* Hero Banner */
+    /* --- Hero Banner (Explicitly Visible Copy) --- */
     .dp-hero {
         background: linear-gradient(135deg, #0b1628 0%, #162a4a 48%, #1d4ed8 100%);
         border-radius: 16px;
         padding: 1.45rem 1.7rem;
-        margin-bottom: 0.95rem;
         box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
     }
     .dp-hero-eyebrow {
         display: inline-block;
-        font-size: 0.68rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
         color: #bfdbfe !important;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(191, 219, 254, 0.3);
-        border-radius: 999px;
-        padding: 0.18rem 0.65rem;
-        margin-bottom: 0.5rem;
+        border-radius: 999px; padding: 0.18rem 0.65rem; margin-bottom: 0.5rem;
     }
     .dp-hero-title {
-        font-size: 1.68rem;
-        font-weight: 800;
-        line-height: 1.18;
-        margin: 0 0 0.32rem 0;
-        letter-spacing: -0.02em;
-        color: #ffffff !important;
+        font-size: 1.68rem; font-weight: 800; line-height: 1.18;
+        margin: 0 0 0.38rem 0; color: #ffffff !important;
     }
-    section[data-testid="stMain"] .dp-hero p.dp-hero-desc {
-        font-size: 0.9rem;
-        color: #dbeafe !important;
-        max-width: 720px;
-        line-height: 1.5;
-        margin: 0 0 1rem 0;
+    .dp-hero-desc,
+    section[data-testid="stMain"] .dp-hero .dp-hero-desc {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        font-size: 0.92rem !important;
+        color: #e2e8f0 !important;
+        max-width: 780px;
+        line-height: 1.55 !important;
+        margin: 0 0 1rem 0 !important;
     }
     .dp-kpi-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.6rem;
+        gap: 0.65rem;
     }
     .dp-kpi-card {
         background: rgba(255, 255, 255, 0.09);
-        border: 1px solid rgba(255, 255, 255, 0.17);
-        border-radius: 10px;
-        padding: 0.58rem 0.8rem;
-        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 11px;
+        padding: 0.62rem 0.85rem;
+        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .dp-kpi-label {
-        font-size: 0.67rem;
-        color: #bfdbfe !important;
-        font-weight: 500;
-        margin-bottom: 0.12rem;
+    .dp-kpi-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(191, 219, 254, 0.45);
     }
-    .dp-kpi-val {
-        font-size: 0.83rem;
-        font-weight: 700;
-        color: #ffffff !important;
-        line-height: 1.3;
-    }
+    .dp-kpi-label { font-size: 0.68rem; color: #bfdbfe !important; margin-bottom: 0.14rem; }
+    .dp-kpi-val { font-size: 0.84rem; font-weight: 700; color: #ffffff !important; }
 
-    /* Tabs */
+    /* --- Tabs --- */
     div[data-baseweb="tab-list"] {
         border-bottom: 1px solid var(--dp-border) !important;
         gap: 0.5rem;
+        margin-bottom: 0.35rem;
     }
-    button[data-baseweb="tab"],
-    button[data-baseweb="tab"] p {
-        color: var(--dp-slate-600) !important;
-        font-weight: 600 !important;
-        font-size: 0.88rem !important;
-        opacity: 1 !important;
+    button[data-baseweb="tab"] {
+        border-radius: 8px 8px 0 0 !important;
+        padding: 0.5rem 0.9rem !important;
     }
-    button[data-baseweb="tab"][aria-selected="true"],
-    button[data-baseweb="tab"][aria-selected="true"] p {
-        color: var(--dp-primary) !important;
-        font-weight: 700 !important;
+    button[data-baseweb="tab"]:hover { background: rgba(37, 99, 235, 0.06) !important; }
+    button[data-baseweb="tab"], button[data-baseweb="tab"] p { color: var(--dp-slate-600) !important; font-weight: 600 !important; }
+    button[data-baseweb="tab"][aria-selected="true"], button[data-baseweb="tab"][aria-selected="true"] p {
+        color: var(--dp-primary) !important; font-weight: 700 !important;
     }
-    div[data-baseweb="tab-highlight"] {
-        background-color: var(--dp-primary) !important;
-    }
+    div[data-baseweb="tab-highlight"] { background-color: var(--dp-primary) !important; }
 
-    /* Active Document Card */
+    /* --- Document Card --- */
     .dp-doc-card {
         background: var(--dp-surface);
         border: 1px solid var(--dp-border);
         border-left: 4px solid var(--dp-primary);
         border-radius: 12px;
         padding: 1rem 1.2rem;
-        margin-bottom: 0.9rem;
+        margin-bottom: 0.85rem;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-        box-sizing: border-box;
-        width: 100%;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .dp-doc-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        margin-bottom: 0.28rem;
+    .dp-doc-card:hover {
+        border-color: var(--dp-primary-border);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
     }
-    .dp-doc-title {
-        font-size: 0.96rem;
-        font-weight: 700;
-        color: #0f172a;
-        word-break: break-word;
-    }
-    .dp-doc-sub {
-        font-size: 0.78rem;
-        color: var(--dp-slate-500);
-        margin-bottom: 0.45rem;
-    }
+    .dp-doc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .dp-doc-title { font-size: 0.96rem; font-weight: 700; color: #0f172a; }
+    .dp-doc-sub { font-size: 0.78rem; color: var(--dp-slate-500); margin: 0.25rem 0 0.5rem 0; }
     .dp-doc-preview {
-        font-size: 0.83rem;
-        color: var(--dp-slate-700);
-        background: #f8fafc;
-        border: 1px solid var(--dp-border);
-        border-radius: 8px;
-        padding: 0.62rem 0.82rem;
-        line-height: 1.5;
-        word-break: break-word;
+        font-size: 0.83rem; color: var(--dp-slate-700); background: #f8fafc;
+        border: 1px solid var(--dp-border); border-radius: 8px; padding: 0.62rem 0.82rem; line-height: 1.5;
     }
-    .dp-doc-hint {
-        font-size: 0.77rem;
-        color: var(--dp-slate-600);
-        margin-top: 0.5rem;
-    }
-
+    .dp-doc-hint { font-size: 0.77rem; color: var(--dp-slate-600); margin-top: 0.5rem; }
     .dp-badge-ok {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        font-size: 0.71rem;
-        font-weight: 700;
-        color: #166534;
-        background: #dcfce7;
-        border: 1px solid #86efac;
-        border-radius: 999px;
-        padding: 0.18rem 0.65rem;
-        white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        font-size: 0.71rem; font-weight: 700; color: #166534;
+        background: #dcfce7; border: 1px solid #86efac; border-radius: 999px; padding: 0.18rem 0.65rem;
     }
 
-    /* Quick Prompt Buttons */
+    /* --- Quick Prompts --- */
     div[data-testid="stHorizontalBlock"] .stButton > button {
         background: var(--dp-surface) !important;
         color: #0f172a !important;
@@ -597,213 +433,108 @@ st.markdown(
         border-radius: 10px !important;
         font-size: 0.81rem !important;
         font-weight: 600 !important;
-        padding: 0.55rem 0.8rem !important;
+        padding: 0.6rem 0.85rem !important;
         text-align: left !important;
-        min-height: 2.7rem;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        min-height: 2.8rem;
+        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
     div[data-testid="stHorizontalBlock"] .stButton > button:hover {
+        transform: translateY(-1px);
         border-color: var(--dp-primary) !important;
         color: var(--dp-primary) !important;
         background: var(--dp-primary-soft) !important;
     }
 
-    /* Chat Bubbles */
+    /* --- Chat Bubbles & Excerpts --- */
     [data-testid="stChatMessage"] {
         background: var(--dp-surface) !important;
         border: 1px solid var(--dp-border) !important;
         border-radius: 14px !important;
-        padding: 1rem 1.15rem !important;
-        margin-bottom: 0.75rem !important;
+        padding: 1rem 1.2rem !important;
+        margin-bottom: 0.8rem !important;
         box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
-        box-sizing: border-box !important;
         width: 100% !important;
+        box-sizing: border-box !important;
     }
     [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
         background: var(--dp-primary-soft) !important;
         border-color: var(--dp-primary-border) !important;
     }
-    [data-testid="stChatMessageContent"],
-    [data-testid="stChatMessageContent"] > div {
-        width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-    }
-    [data-testid="stChatMessage"] p,
-    [data-testid="stChatMessage"] li,
-    [data-testid="stChatMessage"] span,
-    [data-testid="stChatMessage"] strong,
-    [data-testid="stChatMessage"] em,
-    [data-testid="stChatMessage"] td,
-    [data-testid="stChatMessage"] th {
-        color: #0f172a !important;
-        text-align: left;
-    }
-    [data-testid="stChatMessage"] code {
-        color: #1e3a8a !important;
-        background: #e0e7ff !important;
-        padding: 0.1rem 0.35rem;
-        border-radius: 4px;
-    }
-
-    /* Citations Row */
-    .dp-source-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.4rem;
-        width: 100%;
-        margin: 0.7rem 0 0.65rem 0;
-        box-sizing: border-box;
-    }
-    .dp-source-label {
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: var(--dp-slate-600) !important;
-        margin-right: 0.1rem;
-    }
+    .dp-source-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.7rem 0 0.65rem 0; }
+    .dp-source-label { font-size: 0.76rem; font-weight: 600; color: var(--dp-slate-600) !important; }
     .dp-page-pill {
-        display: inline-flex;
-        align-items: center;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--dp-primary-dark) !important;
-        background: var(--dp-primary-soft);
-        border: 1px solid var(--dp-primary-border);
-        border-radius: 999px;
-        padding: 0.15rem 0.62rem;
-        white-space: nowrap;
+        font-size: 0.72rem; font-weight: 700; color: var(--dp-primary-dark) !important;
+        background: var(--dp-primary-soft); border: 1px solid var(--dp-primary-border);
+        border-radius: 999px; padding: 0.15rem 0.62rem;
     }
-    .dp-source-file-tag {
-        font-size: 0.72rem;
-        color: var(--dp-slate-500) !important;
-        margin-left: auto;
-        word-break: break-word;
-    }
+    .dp-source-file-tag { font-size: 0.72rem; color: var(--dp-slate-500) !important; margin-left: auto; }
 
-    /* Source Excerpts Expander */
     section[data-testid="stMain"] [data-testid="stExpander"],
     section[data-testid="stMain"] [data-testid="stExpander"] details {
         width: 100% !important;
-        box-sizing: border-box !important;
         background: var(--dp-surface) !important;
         border: 1px solid var(--dp-border-strong) !important;
         border-radius: 10px !important;
-        overflow: visible !important;
-        margin: 0 !important;
+        box-shadow: none !important;
     }
-    section[data-testid="stMain"] [data-testid="stExpander"] details > summary,
     section[data-testid="stMain"] [data-testid="stExpander"] summary {
         background: #f1f5f9 !important;
         color: #0f172a !important;
-        padding: 0.62rem 0.9rem !important;
+        padding: 0.6rem 0.9rem !important;
         font-weight: 600 !important;
         font-size: 0.83rem !important;
-        border-radius: 9px !important;
-    }
-    section[data-testid="stMain"] [data-testid="stExpander"] details[open] > summary {
-        border-bottom: 1px solid var(--dp-border) !important;
-        border-radius: 9px 9px 0 0 !important;
-    }
-    section[data-testid="stMain"] [data-testid="stExpander"] summary:hover {
-        background: #e2e8f0 !important;
-    }
-    section[data-testid="stMain"] [data-testid="stExpander"] summary span,
-    section[data-testid="stMain"] [data-testid="stExpander"] summary p {
-        color: #0f172a !important;
-    }
-    section[data-testid="stMain"] [data-testid="stExpander"] summary svg {
-        fill: var(--dp-primary) !important;
-        color: var(--dp-primary) !important;
     }
     section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-        background: var(--dp-surface) !important;
         padding: 12px !important;
-        box-sizing: border-box !important;
-        width: 100% !important;
-        border-radius: 0 0 9px 9px !important;
     }
-
-    .dp-excerpt-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        width: 100%;
-        box-sizing: border-box;
-    }
+    .dp-excerpt-list { display: flex; flex-direction: column; gap: 12px; }
     .dp-excerpt-card {
-        width: 100%;
-        box-sizing: border-box;
-        background: #f8fafc;
-        border: 1px solid var(--dp-border);
-        border-left: 4px solid var(--dp-primary);
-        border-radius: 10px;
-        padding: 14px 16px;
-        text-align: left;
-        overflow-wrap: anywhere;
-        word-break: break-word;
+        background: #f8fafc; border: 1px solid var(--dp-border);
+        border-left: 4px solid var(--dp-primary); border-radius: 10px;
+        padding: 14px 16px; text-align: left;
     }
-    .dp-excerpt-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin-bottom: 8px;
-    }
+    .dp-excerpt-header { display: flex; justify-content: space-between; gap: 0.4rem; margin-bottom: 8px; }
     .dp-excerpt-badge {
-        display: inline-block;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--dp-primary-dark) !important;
-        background: var(--dp-primary-soft);
-        border: 1px solid var(--dp-primary-border);
-        border-radius: 6px;
-        padding: 0.16rem 0.52rem;
+        font-size: 0.72rem; font-weight: 700; color: var(--dp-primary-dark) !important;
+        background: var(--dp-primary-soft); border: 1px solid var(--dp-primary-border);
+        border-radius: 6px; padding: 0.16rem 0.52rem;
     }
-    .dp-excerpt-file {
-        font-size: 0.71rem;
-        color: var(--dp-slate-500) !important;
-    }
+    .dp-excerpt-file { font-size: 0.71rem; color: var(--dp-slate-500) !important; }
     .dp-excerpt-body p.dp-excerpt-text {
-        margin: 0 0 8px 0 !important;
-        font-size: 0.84rem !important;
-        line-height: 1.55 !important;
-        color: var(--dp-slate-700) !important;
-        text-align: left !important;
-        white-space: normal !important;
-        word-break: break-word !important;
+        margin: 0 0 8px 0 !important; font-size: 0.84rem !important;
+        line-height: 1.55 !important; color: var(--dp-slate-700) !important;
     }
-    .dp-excerpt-body p.dp-excerpt-text:last-child {
-        margin-bottom: 0 !important;
-    }
+    .dp-excerpt-body p.dp-excerpt-text:last-child { margin-bottom: 0 !important; }
 
-    /* Bottom Chat Input Bar */
+    /* --- Bottom Chat Dock: Single Clean Seam, Zero Extra Space --- */
     [data-testid="stBottom"],
-    [data-testid="stBottom"] > div {
+    [data-testid="stBottom"] > div,
+    [data-testid="stBottom"] > div > div {
         background: var(--dp-canvas) !important;
-        border-top: 1px solid var(--dp-border) !important;
-        padding: 0.65rem 0 0.75rem 0 !important;
+        border-top: none !important;
+        box-shadow: none !important;
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.4rem !important;
+        min-height: 0 !important;
     }
     [data-testid="stBottomBlockContainer"] {
-        max-width: 1040px !important;
-        padding-left: 1.5rem !important;
-        padding-right: 1.5rem !important;
+        width: 100% !important;
+        max-width: 1200px !important;
+        margin: 0 auto !important;
+        padding: 0 1.5rem !important;
         background: transparent !important;
-        box-sizing: border-box !important;
+        border-top: none !important;
+        box-shadow: none !important;
     }
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div {
         background: var(--dp-surface) !important;
-        border-color: var(--dp-border-strong) !important;
         box-shadow: none !important;
     }
     [data-testid="stChatInput"] {
         border: 1.5px solid var(--dp-border-strong) !important;
         border-radius: 14px !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
     }
     [data-testid="stChatInput"]:focus-within {
         border-color: var(--dp-primary) !important;
@@ -811,7 +542,6 @@ st.markdown(
     }
     [data-testid="stChatInput"] textarea {
         color: #0f172a !important;
-        caret-color: var(--dp-primary) !important;
         background: var(--dp-surface) !important;
         font-size: 0.92rem !important;
     }
@@ -824,110 +554,38 @@ st.markdown(
         color: #ffffff !important;
         border-radius: 10px !important;
     }
-    [data-testid="stChatInput"] button:hover {
-        background: var(--dp-primary-dark) !important;
-    }
-    [data-testid="stChatInput"] button svg {
-        fill: #ffffff !important;
-        color: #ffffff !important;
-    }
+    [data-testid="stChatInput"] button:hover { background: var(--dp-primary-dark) !important; }
+    [data-testid="stChatInput"] button svg { fill: #ffffff !important; color: #ffffff !important; }
 
-    /* Empty State & Architecture Cards */
-    .dp-empty-box {
-        background: var(--dp-surface);
-        border: 2px dashed var(--dp-border-strong);
-        border-radius: 14px;
-        padding: 2rem 1.25rem;
-        text-align: center;
-    }
-    .dp-step-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.7rem;
-    }
+    /* --- Architecture Cards --- */
+    .dp-step-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
     .dp-step-card {
-        background: var(--dp-surface);
-        border: 1px solid var(--dp-border);
-        border-radius: 12px;
-        padding: 1rem;
-        box-sizing: border-box;
+        background: var(--dp-surface); border: 1px solid var(--dp-border);
+        border-radius: 12px; padding: 1rem; transition: transform 0.15s ease, border-color 0.15s ease;
     }
+    .dp-step-card:hover { transform: translateY(-2px); border-color: var(--dp-primary-border); }
     .dp-step-num {
-        font-size: 0.68rem;
-        font-weight: 800;
-        color: var(--dp-primary-dark);
-        background: var(--dp-primary-soft);
-        display: inline-block;
-        padding: 0.14rem 0.5rem;
-        border-radius: 999px;
-        margin-bottom: 0.4rem;
+        font-size: 0.68rem; font-weight: 800; color: var(--dp-primary-dark);
+        background: var(--dp-primary-soft); display: inline-block;
+        padding: 0.14rem 0.5rem; border-radius: 999px; margin-bottom: 0.4rem;
     }
-    .dp-step-title {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 0.25rem;
-    }
-    .dp-step-desc {
-        font-size: 0.8rem;
-        color: var(--dp-slate-600);
-        line-height: 1.5;
+    .dp-step-title { font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem; }
+    .dp-step-desc { font-size: 0.8rem; color: var(--dp-slate-600); line-height: 1.5; }
+
+    .dp-empty-box {
+        background: var(--dp-surface); border: 2px dashed var(--dp-border-strong);
+        border-radius: 14px; padding: 2rem 1.25rem; text-align: center;
     }
 
-    /* Responsive Mobile Rules */
     @media (max-width: 768px) {
-        .block-container {
-            padding: 3.6rem 0.85rem 5.9rem 0.85rem;
-        }
-        [data-testid="stBottomBlockContainer"] {
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
-        }
-        .dp-nav-links {
-            display: none;
-        }
-        .dp-topbar {
-            padding: 0.58rem 0.85rem;
-        }
-        .dp-hero {
-            padding: 1.1rem 1rem;
-            border-radius: 14px;
-        }
-        .dp-hero-title {
-            font-size: 1.35rem;
-        }
-        section[data-testid="stMain"] .dp-hero p.dp-hero-desc {
-            font-size: 0.83rem;
-            margin-bottom: 0.78rem;
-        }
-        .dp-kpi-grid,
-        .dp-step-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.5rem;
-        }
-        .dp-kpi-card {
-            padding: 0.45rem 0.65rem;
-        }
-        .dp-kpi-val {
-            font-size: 0.76rem;
-        }
-        .dp-doc-card {
-            padding: 0.82rem 0.9rem;
-        }
-        .dp-doc-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-        .dp-source-file-tag {
-            margin-left: 0;
-            width: 100%;
-        }
-        [data-testid="stChatMessage"] {
-            padding: 0.8rem 0.85rem !important;
-        }
-        .dp-excerpt-card {
-            padding: 12px 13px;
-        }
+        [data-testid="stMainBlockContainer"],
+        .block-container { padding: 3.4rem 0.85rem 5rem 0.85rem !important; }
+        [data-testid="stBottomBlockContainer"] { padding: 0 0.85rem !important; }
+        .dp-nav-links { display: none; }
+        .dp-hero { padding: 1.15rem 1rem; border-radius: 14px; }
+        .dp-hero-title { font-size: 1.35rem; }
+        .dp-kpi-grid, .dp-step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+        .dp-source-file-tag { margin-left: 0; width: 100%; }
     }
     </style>
     """,
@@ -960,14 +618,12 @@ Question:
 )
 
 
-# --- Cached Embedding Model ---
 @st.cache_resource(show_spinner="Loading embedding model...")
 def get_embeddings():
     return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
 def build_vector_store(pdf_path: str):
-    """Load a PDF, build a FAISS index, and return retriever, page/chunk counts, and preview."""
     embeddings = get_embeddings()
     loader = PyPDFLoader(pdf_path)
     pages = list(loader.lazy_load())
@@ -996,7 +652,6 @@ def format_docs(docs):
 
 
 def get_api_key(sidebar_key: str) -> tuple[str | None, str]:
-    """Check sidebar input, environment variables, and Streamlit Cloud Secrets."""
     if sidebar_key.strip():
         return sidebar_key.strip(), "Sidebar Key"
 
@@ -1088,9 +743,7 @@ def render_sources(
         st.markdown(
             f'<div class="dp-source-bar">'
             f'<span class="dp-source-label">Cited from:</span>'
-            f'{pills}'
-            f'{file_tag}'
-            f'</div>',
+            f'{pills}{file_tag}</div>',
             unsafe_allow_html=True,
         )
 
@@ -1112,8 +765,7 @@ def render_sources(
                     f'<div class="dp-excerpt-card">'
                     f'<div class="dp-excerpt-header">'
                     f'<span class="dp-excerpt-badge">Page {ex["page"]}</span>'
-                    f'{file_html}'
-                    f'</div>'
+                    f'{file_html}</div>'
                     f'<div class="dp-excerpt-body">{body_html}</div>'
                     f'</div>'
                 )
@@ -1142,7 +794,7 @@ sample_pdf_path = find_sample_pdf()
 sample_available = sample_pdf_path is not None
 sample_display_name = clean_display_name(sample_pdf_path.name) if sample_pdf_path else PREFERRED_PDF_NAME
 
-# --- Clean, Uncluttered Sidebar ---
+# --- Sidebar ---
 with st.sidebar:
     st.markdown(
         """
@@ -1158,7 +810,6 @@ with st.sidebar:
     )
 
     st.markdown('<div class="dp-sb-section">Document Source</div>', unsafe_allow_html=True)
-
     uploaded_file = st.file_uploader(
         "Upload a PDF",
         type=["pdf"],
@@ -1214,7 +865,6 @@ with st.sidebar:
             "Gemini API Key",
             type="password",
             placeholder="Paste AIza... key",
-            help="Set GOOGLE_API_KEY in Streamlit Secrets or paste one here.",
         )
 
     st.divider()
@@ -1227,7 +877,7 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-# --- Top Navbar Card ---
+# --- Top Navbar ---
 st.markdown(
     """
     <div class="dp-topbar">
@@ -1253,9 +903,9 @@ st.markdown(
     <div class="dp-hero">
         <div class="dp-hero-eyebrow">DocuPulse AI · Retrieval-Augmented Generation</div>
         <div class="dp-hero-title">Ask Anything Inside Your PDF.</div>
-        <p class="dp-hero-desc">
+        <div class="dp-hero-desc">
             Start chatting immediately with the pre-loaded guide below—or upload your own PDF in the sidebar for grounded answers with exact page citations.
-        </p>
+        </div>
         <div class="dp-kpi-grid">
             <div class="dp-kpi-card">
                 <div class="dp-kpi-label">Vector Retrieval</div>
@@ -1279,7 +929,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Determine & Index Active PDF ---
+# --- Index Active PDF ---
 active_source = None
 doc_label = None
 pdf_path_to_load = None
@@ -1354,13 +1004,8 @@ with tab_arch:
 with tab_chat:
     if st.session_state.retriever is None:
         st.markdown(
-            """
-            <div class="dp-empty-box">
-                <div style="font-size:2.2rem;">📄</div>
-                <h3>No document loaded yet</h3>
-                <p>Upload any PDF from the sidebar to index it and start chatting.</p>
-            </div>
-            """,
+            '<div class="dp-empty-box"><div style="font-size:2.2rem;">📄</div>'
+            '<h3>No document loaded yet</h3><p>Upload any PDF from the sidebar to start.</p></div>',
             unsafe_allow_html=True,
         )
     else:
@@ -1369,9 +1014,7 @@ with tab_chat:
             if st.session_state.is_sample
             else clean_display_name(st.session_state.active_doc_name)
         )
-        source_tag = (
-            "Pre-loaded demo file" if st.session_state.is_sample else "Uploaded file"
-        )
+        source_tag = "Pre-loaded demo file" if st.session_state.is_sample else "Uploaded file"
         preview_html = (
             f'<div class="dp-doc-preview"><strong>Inside this file:</strong> {html.escape(st.session_state.doc_preview)}</div>'
             if st.session_state.doc_preview
@@ -1425,7 +1068,7 @@ with tab_chat:
 # --- Always-Visible Bottom Chat Input ---
 if st.session_state.retriever is not None:
     chat_placeholder_name = (
-        "genai_rag_sample_guide.pdf"
+        PREFERRED_PDF_NAME
         if st.session_state.is_sample
         else clean_display_name(st.session_state.active_doc_name)
     )
