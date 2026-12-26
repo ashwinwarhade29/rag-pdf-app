@@ -2,6 +2,7 @@ import html
 import os
 import tempfile
 import time
+from pathlib import Path
 
 import streamlit as st
 from langchain_community.document_loaders import PyPDFLoader
@@ -20,10 +21,24 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-SAMPLE_PDF_PATH = "data/genai_rag_sample_guide.pdf"
 MODEL_NAME = "gemini-3.5-flash-lite"
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+PREFERRED_PDF_NAME = "genai_rag_sample_guide.pdf"
 
-# --- Custom CSS: Branded SaaS / Enterprise Product Look ---
+
+def find_sample_pdf() -> Path | None:
+    """Finds the preferred sample PDF, or falls back to any PDF inside data/."""
+    if not DATA_DIR.exists():
+        return None
+    preferred = DATA_DIR / PREFERRED_PDF_NAME
+    if preferred.is_file():
+        return preferred
+    pdfs = sorted(p for p in DATA_DIR.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
+    return pdfs[0] if pdfs else None
+
+
+# --- Custom CSS: Clean Fit-to-Screen Enterprise UI ---
 st.markdown(
     """
     <style>
@@ -38,14 +53,21 @@ st.markdown(
         color: #0f172a;
     }
 
-    .block-container {
-        max-width: 1120px;
-        padding-top: 0.9rem;
-        padding-bottom: 3rem;
+    /* Fix Streamlit top header overlap */
+    header[data-testid="stHeader"] {
+        background: rgba(244, 247, 251, 0.92);
+        backdrop-filter: blur(8px);
+        height: 3rem;
     }
-
-    #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
+
+    .block-container {
+        max-width: 1080px;
+        padding-top: 3.6rem;
+        padding-bottom: 5rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
 
     /* Top Brand Navigation Bar */
     .topbar {
@@ -54,186 +76,208 @@ st.markdown(
         justify-content: space-between;
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 0.85rem 1.4rem;
-        margin-bottom: 1.15rem;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        border-radius: 12px;
+        padding: 0.7rem 1.25rem;
+        margin-bottom: 0.9rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .brand-left {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.6rem;
     }
     .brand-logo {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
         background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
         color: #ffffff;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.05rem;
+        font-size: 0.95rem;
         font-weight: 800;
-        box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
     }
     .brand-name {
-        font-size: 1.12rem;
+        font-size: 1.05rem;
         font-weight: 800;
         color: #0f172a;
         letter-spacing: -0.02em;
     }
     .brand-tag {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 600;
         color: #1d4ed8;
         background: #eff6ff;
         border: 1px solid #bfdbfe;
-        padding: 0.14rem 0.5rem;
+        padding: 0.12rem 0.5rem;
         border-radius: 999px;
     }
     .nav-links {
         display: flex;
-        gap: 1.3rem;
-        font-size: 0.86rem;
+        gap: 1.15rem;
+        font-size: 0.84rem;
         font-weight: 600;
         color: #64748b;
     }
     .nav-active {
         color: #1d4ed8;
         border-bottom: 2px solid #1d4ed8;
-        padding-bottom: 0.18rem;
+        padding-bottom: 0.14rem;
     }
 
-    /* Hero Banner */
+    /* Compact Hero Banner */
     .hero-wrap {
         background: linear-gradient(135deg, #0b1f3a 0%, #102e5c 55%, #1d4ed8 100%);
-        border-radius: 18px;
-        padding: 2rem 2.2rem;
+        border-radius: 16px;
+        padding: 1.4rem 1.7rem;
         color: #ffffff;
-        margin-bottom: 1.1rem;
-        box-shadow: 0 14px 32px rgba(11, 31, 58, 0.18);
+        margin-bottom: 0.95rem;
+        box-shadow: 0 10px 26px rgba(11, 31, 58, 0.16);
     }
     .hero-eyebrow {
         display: inline-block;
-        font-size: 0.74rem;
+        font-size: 0.7rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: #bae6fd;
-        background: rgba(255, 255, 255, 0.11);
+        background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(186, 230, 253, 0.35);
         border-radius: 999px;
-        padding: 0.25rem 0.75rem;
-        margin-bottom: 0.75rem;
+        padding: 0.2rem 0.65rem;
+        margin-bottom: 0.5rem;
     }
     .hero-heading {
-        font-size: 2.05rem;
+        font-size: 1.7rem;
         font-weight: 800;
         line-height: 1.18;
-        margin: 0 0 0.5rem 0;
+        margin: 0 0 0.35rem 0;
         letter-spacing: -0.02em;
     }
     .hero-desc {
-        font-size: 0.98rem;
+        font-size: 0.9rem;
         color: #dbeafe;
         max-width: 720px;
-        line-height: 1.5;
-        margin: 0 0 1.25rem 0;
+        line-height: 1.45;
+        margin: 0 0 0.95rem 0;
     }
 
-    /* Trust / Metric Pills */
+    /* KPI Pills */
     .kpi-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.7rem;
+        gap: 0.6rem;
     }
     .kpi-pill {
         background: rgba(255, 255, 255, 0.11);
         border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: 12px;
-        padding: 0.7rem 0.9rem;
-        backdrop-filter: blur(6px);
+        border-radius: 10px;
+        padding: 0.55rem 0.8rem;
     }
     .kpi-label {
-        font-size: 0.72rem;
+        font-size: 0.68rem;
         color: #bfdbfe;
         font-weight: 500;
-        margin-bottom: 0.15rem;
     }
     .kpi-val {
-        font-size: 0.9rem;
+        font-size: 0.84rem;
         font-weight: 700;
         color: #ffffff;
     }
 
-    /* Active Document Card */
+    /* Crisp Tabs */
+    button[data-baseweb="tab"] {
+        color: #475569 !important;
+        font-weight: 600 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #1d4ed8 !important;
+    }
+
+    /* Document Summary & Choice Card */
     .doc-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid #1d4ed8;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.9rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .doc-header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.8rem;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 0.95rem 1.25rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        gap: 0.5rem;
+        margin-bottom: 0.4rem;
     }
     .doc-title {
-        font-size: 0.95rem;
+        font-size: 0.98rem;
         font-weight: 700;
         color: #0f172a;
     }
     .doc-sub {
         font-size: 0.8rem;
         color: #64748b;
+        margin-bottom: 0.5rem;
     }
+    .doc-preview {
+        font-size: 0.83rem;
+        color: #334155;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.55rem 0.8rem;
+        line-height: 1.45;
+    }
+    .doc-hint {
+        font-size: 0.78rem;
+        color: #475569;
+        margin-top: 0.5rem;
+    }
+
     .badge-green {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        font-size: 0.76rem;
+        gap: 0.3rem;
+        font-size: 0.74rem;
         font-weight: 700;
         color: #166534;
         background: #dcfce7;
         border: 1px solid #86efac;
         border-radius: 999px;
-        padding: 0.22rem 0.7rem;
+        padding: 0.18rem 0.65rem;
     }
     .badge-amber {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        font-size: 0.76rem;
+        gap: 0.3rem;
+        font-size: 0.74rem;
         font-weight: 700;
         color: #92400e;
         background: #fef3c7;
         border: 1px solid #fcd34d;
         border-radius: 999px;
-        padding: 0.22rem 0.7rem;
+        padding: 0.18rem 0.65rem;
     }
 
-    /* Empty Upload State */
-    .empty-box {
+    /* Quick Prompt Buttons */
+    div[data-testid="stHorizontalBlock"] .stButton > button {
         background: #ffffff;
-        border: 2px dashed #cbd5e1;
-        border-radius: 16px;
-        padding: 2.8rem 1.5rem;
-        text-align: center;
-        margin-top: 0.5rem;
-    }
-    .empty-box h3 {
         color: #0f172a;
-        font-weight: 700;
-        margin: 0.6rem 0 0.35rem 0;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 0.5rem 0.7rem;
+        text-align: left;
     }
-    .empty-box p {
-        color: #64748b;
-        font-size: 0.93rem;
-        max-width: 560px;
-        margin: 0 auto;
+    div[data-testid="stHorizontalBlock"] .stButton > button:hover {
+        border-color: #1d4ed8;
+        color: #1d4ed8;
+        background: #eff6ff;
     }
 
     /* Source Badges & Excerpts */
@@ -241,42 +285,85 @@ st.markdown(
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.4rem;
-        margin-top: 0.55rem;
+        gap: 0.35rem;
+        margin-top: 0.45rem;
     }
     .source-text {
-        font-size: 0.76rem;
+        font-size: 0.75rem;
         font-weight: 600;
         color: #64748b;
     }
     .page-chip {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
         color: #1d4ed8;
         background: #eff6ff;
         border: 1px solid #bfdbfe;
         border-radius: 999px;
-        padding: 0.14rem 0.6rem;
+        padding: 0.12rem 0.55rem;
     }
     .excerpt-card {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-left: 4px solid #1d4ed8;
         border-radius: 8px;
-        padding: 0.7rem 0.9rem;
-        margin-bottom: 0.55rem;
-        font-size: 0.85rem;
+        padding: 0.65rem 0.85rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.83rem;
         color: #334155;
-        line-height: 1.5;
+        line-height: 1.45;
     }
     .excerpt-page {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
         color: #1d4ed8;
         margin-bottom: 0.2rem;
     }
 
-    /* Sidebar Styling */
+    /* Empty State */
+    .empty-box {
+        background: #ffffff;
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 2rem 1.4rem;
+        text-align: center;
+    }
+
+    /* Step Cards */
+    .step-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+    .step-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+    .step-num {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #1d4ed8;
+        background: #eff6ff;
+        display: inline-block;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        margin-bottom: 0.45rem;
+    }
+    .step-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+    }
+    .step-desc {
+        font-size: 0.8rem;
+        color: #64748b;
+        line-height: 1.45;
+    }
+
+    /* Dark Navy Sidebar */
     section[data-testid="stSidebar"] {
         background: #0b1f3a;
         color: #f8fafc;
@@ -293,77 +380,38 @@ st.markdown(
     section[data-testid="stSidebar"] .stButton > button {
         background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.22);
         border-radius: 10px;
         font-weight: 600;
     }
-    section[data-testid="stSidebar"] .stButton > button:hover {
-        background: rgba(29, 78, 216, 0.75);
-        border-color: #60a5fa;
-    }
     .sb-brand {
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-weight: 800;
         color: #ffffff;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.15rem;
     }
     .sb-sub {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: #93c5fd;
-        margin-bottom: 1rem;
+        margin-bottom: 0.85rem;
     }
     .sb-spec-box {
         background: rgba(255, 255, 255, 0.06);
         border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 12px;
-        padding: 0.8rem 0.9rem;
-        font-size: 0.8rem;
+        border-radius: 10px;
+        padding: 0.7rem 0.85rem;
+        font-size: 0.78rem;
         color: #cbd5e1;
-        line-height: 1.65;
-        margin-bottom: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 0.85rem;
     }
     .sb-footer {
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         color: #94a3b8;
         text-align: center;
-        padding-top: 0.75rem;
+        padding-top: 0.7rem;
         border-top: 1px solid rgba(255, 255, 255, 0.12);
-        margin-top: 1rem;
-    }
-
-    /* Step cards */
-    .step-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.85rem;
-    }
-    .step-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 1.15rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-    .step-num {
-        font-size: 0.72rem;
-        font-weight: 800;
-        color: #1d4ed8;
-        background: #eff6ff;
-        display: inline-block;
-        padding: 0.18rem 0.55rem;
-        border-radius: 999px;
-        margin-bottom: 0.5rem;
-    }
-    .step-title {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 0.3rem;
-    }
-    .step-desc {
-        font-size: 0.82rem;
-        color: #64748b;
-        line-height: 1.45;
+        margin-top: 0.9rem;
     }
 
     @media (max-width: 900px) {
@@ -402,16 +450,21 @@ Question:
 
 
 # --- Cached Embedding Model ---
-@st.cache_resource(show_spinner="Initializing neural embedding model...")
+@st.cache_resource(show_spinner="Loading embedding model...")
 def get_embeddings():
     return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
 def build_vector_store(pdf_path: str):
-    """Loads any PDF (built-in sample or uploaded), splits into overlapping chunks, and builds a FAISS index."""
+    """Loads a PDF, builds a FAISS index, and returns retriever + stats + short preview."""
     embeddings = get_embeddings()
     loader = PyPDFLoader(pdf_path)
     pages = list(loader.lazy_load())
+
+    first_text = " ".join(p.page_content.strip() for p in pages[:2] if p.page_content).strip()
+    preview = " ".join(first_text.split())[:260]
+    if len(" ".join(first_text.split())) > 260:
+        preview += "..."
 
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     chunks = splitter.split_documents(pages)
@@ -424,9 +477,9 @@ def build_vector_store(pdf_path: str):
             vector_store = FAISS.from_documents(batch, embeddings)
         else:
             vector_store.add_documents(batch)
-        time.sleep(0.2)
+        time.sleep(0.15)
 
-    return vector_store.as_retriever(search_kwargs={"k": 4}), len(pages), len(chunks)
+    return vector_store.as_retriever(search_kwargs={"k": 4}), len(pages), len(chunks), preview
 
 
 def format_docs(docs):
@@ -468,8 +521,8 @@ def ask_pdf(question: str, retriever, api_key: str):
     excerpts = [
         {
             "page": doc.metadata.get("page", 0) + 1,
-            "text": doc.page_content.strip()[:420]
-            + ("..." if len(doc.page_content.strip()) > 420 else ""),
+            "text": doc.page_content.strip()[:400]
+            + ("..." if len(doc.page_content.strip()) > 400 else ""),
         }
         for doc in docs
     ]
@@ -522,16 +575,19 @@ def render_sources(source_pages: list[int], excerpts: list[dict] | None = None):
 
 
 # --- Session State ---
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "active_source" not in st.session_state:
-    st.session_state.active_source = None
-if "retriever" not in st.session_state:
-    st.session_state.retriever = None
-if "pending_question" not in st.session_state:
-    st.session_state.pending_question = None
+for key, default in [
+    ("messages", []),
+    ("active_source", None),
+    ("retriever", None),
+    ("pending_question", None),
+    ("doc_preview", ""),
+    ("is_sample", False),
+]:
+    if key not in st.session_state:
+        st.session_state[key] = default
 
-sample_available = os.path.exists(SAMPLE_PDF_PATH)
+sample_pdf_path = find_sample_pdf()
+sample_available = sample_pdf_path is not None
 
 # --- Branded Dark-Navy Sidebar ---
 with st.sidebar:
@@ -552,23 +608,20 @@ with st.sidebar:
 
     st.markdown("#### 📂 Document Source")
     uploaded_file = st.file_uploader(
-        "Upload a different PDF (optional)",
+        "Upload your own PDF (optional)",
         type=["pdf"],
-        help="Leave empty to use the built-in default guide automatically.",
+        help="Upload a PDF to switch away from the pre-loaded sample guide.",
     )
 
     if sample_available:
         use_sample = st.checkbox(
-            "Use built-in sample PDF",
+            f"Use built-in PDF ({sample_pdf_path.name})",
             value=uploaded_file is None,
             disabled=uploaded_file is None,
-            help=f"Loads `{SAMPLE_PDF_PATH}` directly on startup.",
         )
     else:
         use_sample = False
-        st.caption(
-            f"Built-in file missing at `{SAMPLE_PDF_PATH}`. Add it to your repo so the app starts ready automatically."
-        )
+        st.caption("No built-in PDF found inside `data/`. Upload a PDF above to start.")
 
     st.divider()
     st.markdown("#### 🔑 API Key")
@@ -585,7 +638,10 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
     else:
-        st.markdown('<span class="badge-amber">● Missing GOOGLE_API_KEY</span>', unsafe_allow_html=True)
+        st.markdown(
+            '<span class="badge-amber">● Missing GOOGLE_API_KEY</span>',
+            unsafe_allow_html=True,
+        )
 
     st.divider()
     if st.button("🗑️ Clear Conversation", use_container_width=True):
@@ -617,14 +673,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Hero Banner with 4 KPI / Capability Pills ---
+# --- Compact Hero Banner ---
 st.markdown(
     """
     <div class="hero-wrap">
         <div class="hero-eyebrow">DocuPulse AI · Retrieval-Augmented Generation</div>
         <div class="hero-heading">Ask Anything Inside Your PDF.</div>
         <p class="hero-desc">
-            Start chatting immediately with the built-in GenAI RAG guide—or upload your own PDF to get grounded answers backed by exact page numbers and source passages.
+            Start chatting immediately with the pre-loaded guide below—or upload your own PDF in the sidebar to get grounded answers with exact page citations.
         </p>
         <div class="kpi-grid">
             <div class="kpi-pill">
@@ -649,42 +705,47 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Determine Active PDF (Default to Fixed Sample PDF) ---
+# --- Determine Active PDF ---
 active_source = None
 doc_label = None
 pdf_path_to_load = None
+is_sample_doc = False
 
 if uploaded_file is not None and not use_sample:
     active_source = f"upload:{uploaded_file.name}:{uploaded_file.size}"
     doc_label = uploaded_file.name
+    is_sample_doc = False
 elif sample_available:
-    active_source = f"sample:{SAMPLE_PDF_PATH}"
-    doc_label = os.path.basename(SAMPLE_PDF_PATH)
-    pdf_path_to_load = SAMPLE_PDF_PATH
+    active_source = f"sample:{sample_pdf_path}"
+    doc_label = sample_pdf_path.name
+    pdf_path_to_load = str(sample_pdf_path)
+    is_sample_doc = True
 
 if active_source and active_source != st.session_state.active_source:
     temp_path = None
-    with st.spinner(f"Indexing **{doc_label}** into FAISS vector store..."):
+    with st.spinner(f"Indexing **{doc_label}** into FAISS..."):
         try:
-            if uploaded_file is not None and not use_sample:
+            if not is_sample_doc:
                 with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
                     tmp.write(uploaded_file.getvalue())
                     temp_path = tmp.name
                 pdf_path_to_load = temp_path
 
-            retriever, num_pages, num_chunks = build_vector_store(pdf_path_to_load)
+            retriever, num_pages, num_chunks, preview = build_vector_store(pdf_path_to_load)
             st.session_state.retriever = retriever
             st.session_state.active_source = active_source
             st.session_state.active_doc_name = doc_label
             st.session_state.num_pages = num_pages
             st.session_state.num_chunks = num_chunks
+            st.session_state.doc_preview = preview
+            st.session_state.is_sample = is_sample_doc
             st.session_state.messages = []
         finally:
             if temp_path and os.path.exists(temp_path):
                 os.remove(temp_path)
     st.rerun()
 
-# --- Realistic Product Tabs ---
+# --- Tabs for Overview vs Chat ---
 tab_chat, tab_arch = st.tabs(["💬 Ask Document AI", "⚙️ Pipeline & Architecture"])
 
 with tab_arch:
@@ -694,22 +755,22 @@ with tab_arch:
             <div class="step-card">
                 <div class="step-num">STEP 01</div>
                 <div class="step-title">Document Ingestion</div>
-                <div class="step-desc">PyPDFLoader extracts raw text page-by-page while preserving exact page metadata for citations.</div>
+                <div class="step-desc">PyPDFLoader extracts text page-by-page while keeping exact page numbers for citations.</div>
             </div>
             <div class="step-card">
                 <div class="step-num">STEP 02</div>
                 <div class="step-title">Smart Chunking</div>
-                <div class="step-desc">RecursiveCharacterTextSplitter segments text into 1,000-character chunks with 200-char overlap.</div>
+                <div class="step-desc">RecursiveCharacterTextSplitter creates 1,000-char chunks with 200-char overlap.</div>
             </div>
             <div class="step-card">
                 <div class="step-num">STEP 03</div>
                 <div class="step-title">Vector Search</div>
-                <div class="step-desc">Hugging Face MiniLM embeddings are indexed inside FAISS to retrieve the top 4 most relevant chunks.</div>
+                <div class="step-desc">MiniLM-L6-v2 embeddings indexed in FAISS retrieve the top 4 most relevant passages.</div>
             </div>
             <div class="step-card">
                 <div class="step-num">STEP 04</div>
                 <div class="step-title">Grounded Answer</div>
-                <div class="step-desc">Gemini 3.5 Flash-Lite returns a structured response strictly constrained to the retrieved passages.</div>
+                <div class="step-desc">Gemini 3.5 Flash-Lite answers strictly from the retrieved passages with source links.</div>
             </div>
         </div>
         """,
@@ -719,39 +780,53 @@ with tab_arch:
 with tab_chat:
     if st.session_state.retriever is None:
         st.markdown(
-            f"""
+            """
             <div class="empty-box">
-                <div style="font-size:2.4rem;">📄</div>
-                <h3>Default sample PDF not found in repo</h3>
+                <div style="font-size:2.2rem;">📄</div>
+                <h3>No document loaded yet</h3>
                 <p>
-                    Upload <code>genai_rag_sample_guide.pdf</code> into the <code>data/</code> folder of your GitHub repo so it loads automatically on startup—or drop any PDF in the left sidebar right now.
+                    Upload any PDF using the uploader in the left sidebar to index it and start chatting right away.
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
     else:
-        # Active Document Status Strip
+        source_tag = (
+            "Pre-loaded demo file" if st.session_state.is_sample else "Uploaded file"
+        )
+        preview_html = (
+            f'<div class="doc-preview"><strong>Inside this file:</strong> {html.escape(st.session_state.doc_preview)}</div>'
+            if st.session_state.doc_preview
+            else ""
+        )
+        switch_hint = (
+            "You can continue asking questions about this pre-loaded PDF below, or upload a new PDF in the left sidebar anytime."
+            if st.session_state.is_sample
+            else "You are chatting with your uploaded PDF. Uncheck or clear it in the sidebar to switch back to the built-in guide."
+        )
+
         st.markdown(
             f"""
             <div class="doc-card">
-                <div>
+                <div class="doc-header">
                     <div class="doc-title">📎 {html.escape(st.session_state.active_doc_name)}</div>
-                    <div class="doc-sub">{st.session_state.num_pages} pages scanned · {st.session_state.num_chunks} vector chunks indexed in FAISS</div>
+                    <span class="badge-green">● Ready · {source_tag}</span>
                 </div>
-                <span class="badge-green">● Ready for Q&amp;A</span>
+                <div class="doc-sub">{st.session_state.num_pages} pages scanned · {st.session_state.num_chunks} chunks indexed in FAISS</div>
+                {preview_html}
+                <div class="doc-hint">💡 {switch_hint}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        # Quick-try prompt cards when chat is empty
         if not st.session_state.messages:
-            st.markdown("**Quick prompts to test this document:**")
+            st.markdown("**Quick prompts to start the conversation:**")
             prompts = [
-                "Summarize the key takeaways in 5 bullet points",
-                "What are the main recommendations or conclusions?",
-                "List the important terms and concepts mentioned",
+                "What is this document about? Summarize it in 5 bullets",
+                "List the key concepts, terms, or steps covered",
+                "What are the main conclusions or recommendations?",
             ]
             cols = st.columns(3)
             for col, text in zip(cols, prompts):
@@ -759,7 +834,6 @@ with tab_chat:
                     st.session_state.pending_question = text
                     st.rerun()
 
-        # Render Chat History
         for msg in st.session_state.messages:
             avatar = "🧑" if msg["role"] == "user" else "📘"
             with st.chat_message(msg["role"], avatar=avatar):
@@ -767,22 +841,24 @@ with tab_chat:
                 if msg["role"] == "assistant":
                     render_sources(msg.get("sources", []), msg.get("excerpts", []))
 
-        # Chat Input / Trigger
-        question = st.chat_input("Ask a specific question about your PDF...")
-        if st.session_state.pending_question and not question:
-            question = st.session_state.pending_question
-            st.session_state.pending_question = None
+# --- Always-Visible Chat Input (outside tabs so it never hides) ---
+if st.session_state.retriever is not None:
+    question = st.chat_input(f"Ask a question about {st.session_state.active_doc_name}...")
+    if st.session_state.pending_question and not question:
+        question = st.session_state.pending_question
+        st.session_state.pending_question = None
 
-        if question:
-            api_key, _ = get_api_key(user_api_key)
-            if not api_key:
-                st.error(
-                    "Missing Gemini API key. Add `GOOGLE_API_KEY = \"your_key\"` under "
-                    "Streamlit Cloud → Manage app → Settings → Secrets, or paste one in the sidebar."
-                )
-                st.stop()
+    if question:
+        api_key, _ = get_api_key(user_api_key)
+        if not api_key:
+            st.error(
+                "Missing Gemini API key. Add `GOOGLE_API_KEY = \"your_key\"` under "
+                "Streamlit Cloud → Manage app → Settings → Secrets, or paste one in the sidebar."
+            )
+            st.stop()
 
-            st.session_state.messages.append({"role": "user", "content": question})
+        st.session_state.messages.append({"role": "user", "content": question})
+        with tab_chat:
             with st.chat_message("user", avatar="🧑"):
                 st.markdown(question)
 
@@ -792,11 +868,11 @@ with tab_chat:
                 st.markdown(result["answer"])
                 render_sources(result["source_pages"], result["excerpts"])
 
-            st.session_state.messages.append(
-                {
-                    "role": "assistant",
-                    "content": result["answer"],
-                    "sources": result["source_pages"],
-                    "excerpts": result["excerpts"],
-                }
-            )
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": result["answer"],
+                "sources": result["source_pages"],
+                "excerpts": result["excerpts"],
+            }
+        )
