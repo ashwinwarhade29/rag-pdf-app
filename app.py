@@ -124,8 +124,12 @@ footer { visibility: hidden; }
     width: 100% !important;
     max-width: 1200px !important;
     margin: 0 auto !important;
-    padding: 3.6rem 1.5rem 5.4rem 1.5rem !important;
+    padding: 4.6rem 1.5rem 6rem 1.5rem !important;
     box-sizing: border-box !important;
+}
+.dp-topbar,
+.dp-hero {
+    scroll-margin-top: 5rem;
 }
 
 section[data-testid="stMain"] [data-testid="stVerticalBlock"] {
@@ -142,33 +146,66 @@ section[data-testid="stMain"] label {
     color: #0f172a !important;
 }
 
-/* --- Sidebar --- */
+/* --- Sidebar (properly collapsible + dark-theme readable) --- */
 section[data-testid="stSidebar"] {
     background: var(--dp-navy) !important;
     border-right: 1px solid var(--dp-navy-border);
-    width: 280px !important;
-    min-width: 270px !important;
-    max-width: 290px !important;
+    transition: width 0.2s ease, min-width 0.2s ease, transform 0.2s ease !important;
 }
+section[data-testid="stSidebar"][aria-expanded="true"] {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+}
+section[data-testid="stSidebar"][aria-expanded="false"] {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden !important;
+    border-right: none !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
 section[data-testid="stSidebar"] > div:first-child {
-    padding: 0.95rem 1rem 0.75rem 1rem !important;
+    padding: 0.95rem 1rem 1rem 1rem !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
 }
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-    gap: 0.55rem !important;
+    gap: 0.6rem !important;
 }
+
+/* Reopen / collapse button visibility */
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button {
+    color: #f8fafc !important;
+    background: transparent !important;
+}
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebarCollapseButton"] button svg {
+    fill: #f8fafc !important;
+    color: #f8fafc !important;
+}
+
+/* Sidebar typography */
 section[data-testid="stSidebar"] label,
 section[data-testid="stSidebar"] .stMarkdown p,
-section[data-testid="stSidebar"] .stCaption {
+section[data-testid="stSidebar"] .stCaption,
+section[data-testid="stSidebar"] [data-testid="stCheckbox"] label p,
+section[data-testid="stSidebar"] [data-testid="stCheckbox"] span {
     color: #e2e8f0 !important;
     font-size: 0.82rem !important;
     margin-bottom: 0 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stCheckbox"] input:disabled + div p,
+section[data-testid="stSidebar"] [data-testid="stCheckbox"] label:has(input:disabled) p {
+    color: #94a3b8 !important;
 }
 section[data-testid="stSidebar"] svg {
     color: #cbd5e1 !important;
     fill: #cbd5e1 !important;
 }
 section[data-testid="stSidebar"] hr {
-    margin: 0.35rem 0 !important;
+    margin: 0.4rem 0 !important;
     border-color: var(--dp-navy-border) !important;
 }
 
@@ -204,12 +241,15 @@ section[data-testid="stSidebar"] hr {
     margin-top: 2px;
 }
 .dp-sb-section {
+    display: block !important;
     font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #94a3b8;
-    margin-top: 0.2rem;
+    line-height: 1.35 !important;
+    margin: 0.55rem 0 0.45rem 0 !important;
+    padding: 0 !important;
 }
 .dp-sb-doc-pill {
     background: var(--dp-navy-surface);
@@ -225,18 +265,43 @@ section[data-testid="stSidebar"] hr {
     color: #94a3b8;
     margin-top: 2px;
 }
+
+/* File uploader inside dark sidebar */
+section[data-testid="stSidebar"] [data-testid="stFileUploader"] {
+    margin-top: 0.25rem !important;
+}
 section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
     background: var(--dp-navy-surface) !important;
-    border: 1px dashed rgba(148, 163, 184, 0.35) !important;
+    border: 1px dashed rgba(148, 163, 184, 0.4) !important;
     border-radius: 10px !important;
-    padding: 0.55rem 0.7rem !important;
+    padding: 0.65rem 0.7rem !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.45rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"],
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] span,
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] small {
+    color: #cbd5e1 !important;
+    font-size: 0.74rem !important;
 }
 section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
     background: var(--dp-primary) !important;
     border: none !important;
     color: #ffffff !important;
     border-radius: 7px !important;
+    width: 100% !important;
 }
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {
+    background: var(--dp-primary-dark) !important;
+}
+section[data-testid="stSidebar"] [data-testid="stFileUploaderFile"],
+section[data-testid="stSidebar"] [data-testid="stFileUploaderFileName"],
+section[data-testid="stSidebar"] [data-testid="stFileUploaderFile"] small {
+    color: #e2e8f0 !important;
+}
+
+/* API status pills */
 .dp-sb-status-ok,
 .dp-sb-status-warn {
     display: flex;
@@ -248,7 +313,7 @@ section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
     font-weight: 600;
     border-radius: 9px;
     padding: 0.45rem 0.7rem;
-    margin-bottom: 0.55rem !important;
+    margin-bottom: 0.35rem !important;
 }
 .dp-sb-status-ok {
     color: #86efac;
@@ -260,18 +325,27 @@ section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
     background: rgba(217, 119, 6, 0.16);
     border: 1px solid rgba(251, 191, 36, 0.3);
 }
+
+/* Expander inside dark sidebar */
 section[data-testid="stSidebar"] [data-testid="stExpander"],
 section[data-testid="stSidebar"] [data-testid="stExpander"] details {
     background: var(--dp-navy-surface) !important;
     border: 1px solid var(--dp-navy-border) !important;
     border-radius: 10px !important;
+    overflow: hidden !important;
 }
 section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
-section[data-testid="stSidebar"] [data-testid="stExpander"] summary span {
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary span,
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {
     background: transparent !important;
     color: #e2e8f0 !important;
     font-size: 0.78rem !important;
 }
+section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {
+    padding: 0.4rem 0.65rem 0.65rem 0.65rem !important;
+}
+
+/* Password input inside dark sidebar */
 section[data-testid="stSidebar"] [data-testid="stTextInput"] > div,
 section[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="input"],
 section[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="base-input"] {
@@ -289,6 +363,8 @@ section[data-testid="stSidebar"] [data-testid="stTextInput"] button {
     background: transparent !important;
     border: none !important;
 }
+
+/* Clear conversation button */
 section[data-testid="stSidebar"] .stButton > button {
     background: rgba(255, 255, 255, 0.06) !important;
     color: #f1f5f9 !important;
@@ -297,6 +373,11 @@ section[data-testid="stSidebar"] .stButton > button {
     font-size: 0.8rem !important;
     font-weight: 600 !important;
 }
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(191, 219, 254, 0.45) !important;
+}
+
 .dp-sb-footer {
     font-size: 0.71rem;
     color: #64748b;
@@ -384,22 +465,42 @@ section[data-testid="stMain"] .dp-hero .dp-hero-desc {
 .dp-kpi-label { font-size: 0.68rem; color: #bfdbfe !important; margin-bottom: 0.14rem; }
 .dp-kpi-val { font-size: 0.84rem; font-weight: 700; color: #ffffff !important; }
 
-/* --- Tabs --- */
-div[data-baseweb="tab-list"] {
+/* --- Tabs (clear contrast + blue primary highlight) --- */
+section[data-testid="stMain"] div[data-baseweb="tab-list"] {
     border-bottom: 1px solid var(--dp-border) !important;
     gap: 0.5rem;
     margin-bottom: 0.35rem;
 }
-button[data-baseweb="tab"] {
+section[data-testid="stMain"] button[role="tab"],
+section[data-testid="stMain"] button[data-baseweb="tab"] {
     border-radius: 8px 8px 0 0 !important;
     padding: 0.5rem 0.9rem !important;
+    opacity: 1 !important;
 }
-button[data-baseweb="tab"]:hover { background: rgba(37, 99, 235, 0.06) !important; }
-button[data-baseweb="tab"], button[data-baseweb="tab"] p { color: var(--dp-slate-600) !important; font-weight: 600 !important; }
-button[data-baseweb="tab"][aria-selected="true"], button[data-baseweb="tab"][aria-selected="true"] p {
-    color: var(--dp-primary) !important; font-weight: 700 !important;
+section[data-testid="stMain"] button[role="tab"]:hover,
+section[data-testid="stMain"] button[data-baseweb="tab"]:hover {
+    background: rgba(37, 99, 235, 0.06) !important;
 }
-div[data-baseweb="tab-highlight"] { background-color: var(--dp-primary) !important; }
+section[data-testid="stMain"] button[role="tab"],
+section[data-testid="stMain"] button[data-baseweb="tab"],
+section[data-testid="stMain"] button[role="tab"] p,
+section[data-testid="stMain"] button[data-baseweb="tab"] p,
+section[data-testid="stMain"] button[role="tab"] span {
+    color: #475569 !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+section[data-testid="stMain"] button[role="tab"][aria-selected="true"],
+section[data-testid="stMain"] button[data-baseweb="tab"][aria-selected="true"],
+section[data-testid="stMain"] button[role="tab"][aria-selected="true"] p,
+section[data-testid="stMain"] button[data-baseweb="tab"][aria-selected="true"] p,
+section[data-testid="stMain"] button[role="tab"][aria-selected="true"] span {
+    color: #2563eb !important;
+    font-weight: 700 !important;
+}
+section[data-testid="stMain"] div[data-baseweb="tab-highlight"] {
+    background-color: #2563eb !important;
+}
 
 /* --- Document Card --- */
 .dp-doc-card {
@@ -430,7 +531,7 @@ div[data-baseweb="tab-highlight"] { background-color: var(--dp-primary) !importa
     background: #dcfce7; border: 1px solid #86efac; border-radius: 999px; padding: 0.18rem 0.65rem;
 }
 
-/* --- Quick Prompts --- */
+/* --- Quick Prompts (multi-line wrap, no ellipsis cutoff) --- */
 div[data-testid="stHorizontalBlock"] .stButton > button {
     background: var(--dp-surface) !important;
     color: #0f172a !important;
@@ -438,9 +539,12 @@ div[data-testid="stHorizontalBlock"] .stButton > button {
     border-radius: 10px !important;
     font-size: 0.81rem !important;
     font-weight: 600 !important;
-    padding: 0.6rem 0.85rem !important;
+    padding: 0.65rem 0.85rem !important;
     text-align: left !important;
-    min-height: 2.8rem;
+    white-space: normal !important;
+    height: auto !important;
+    min-height: 3.4rem !important;
+    line-height: 1.35 !important;
     transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
 div[data-testid="stHorizontalBlock"] .stButton > button:hover {
@@ -511,7 +615,7 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
 }
 .dp-excerpt-body p.dp-excerpt-text:last-child { margin-bottom: 0 !important; }
 
-/* --- Bottom Chat Dock --- */
+/* --- Bottom Chat Dock (cleared from Streamlit Cloud bottom-right badge) --- */
 [data-testid="stBottom"],
 [data-testid="stBottom"] > div,
 [data-testid="stBottom"] > div > div {
@@ -526,7 +630,7 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
     width: 100% !important;
     max-width: 1200px !important;
     margin: 0 auto !important;
-    padding: 0 1.5rem !important;
+    padding: 0 6.5rem 0.65rem 1.5rem !important;
     background: transparent !important;
     border-top: none !important;
     box-shadow: none !important;
@@ -562,8 +666,12 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
 [data-testid="stChatInput"] button:hover { background: var(--dp-primary-dark) !important; }
 [data-testid="stChatInput"] button svg { fill: #ffffff !important; color: #ffffff !important; }
 
-/* --- Architecture Cards --- */
-.dp-step-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+/* --- Architecture Cards (prevents awkward mid-word wrapping) --- */
+.dp-step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+}
 .dp-step-card {
     background: var(--dp-surface); border: 1px solid var(--dp-border);
     border-radius: 12px; padding: 1rem; transition: transform 0.15s ease, border-color 0.15s ease;
@@ -585,12 +693,12 @@ section[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stExpande
 /* --- Responsive --- */
 @media (max-width: 768px) {
     [data-testid="stMainBlockContainer"],
-    .block-container { padding: 3.4rem 0.85rem 5rem 0.85rem !important; }
-    [data-testid="stBottomBlockContainer"] { padding: 0 0.85rem !important; }
+    .block-container { padding: 4.2rem 0.85rem 5.5rem 0.85rem !important; }
+    [data-testid="stBottomBlockContainer"] { padding: 0 0.85rem 0.5rem 0.85rem !important; }
     .dp-nav-links { display: none; }
     .dp-hero { padding: 1.15rem 1rem; border-radius: 14px; }
     .dp-hero-title { font-size: 1.35rem; }
-    .dp-kpi-grid, .dp-step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    .dp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
     .dp-source-file-tag { margin-left: 0; width: 100%; }
 }
 </style>
