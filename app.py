@@ -132,7 +132,7 @@ st.markdown(
     }
 
     /* ============================================================
-       SIDEBAR — Clean, Minimal, Uncluttered Enterprise Navigation
+       SIDEBAR — Clean, Compact, No Overlap
        ============================================================ */
     section[data-testid="stSidebar"] {
         background: var(--dp-navy) !important;
@@ -142,7 +142,7 @@ st.markdown(
         max-width: 285px !important;
     }
     section[data-testid="stSidebar"] > div:first-child {
-        padding: 1.25rem 1.1rem 1rem 1.1rem !important;
+        padding: 0.95rem 1rem 0.75rem 1rem !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
         overflow-y: auto !important;
@@ -150,7 +150,7 @@ st.markdown(
         scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
     }
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-        gap: 0.65rem !important;
+        gap: 0.55rem !important;
     }
     section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] .stMarkdown p,
@@ -164,7 +164,7 @@ st.markdown(
         fill: #cbd5e1 !important;
     }
     section[data-testid="stSidebar"] hr {
-        margin: 0.5rem 0 !important;
+        margin: 0.4rem 0 !important;
         border-color: var(--dp-navy-border) !important;
     }
 
@@ -172,10 +172,10 @@ st.markdown(
     .dp-sb-header {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
-        padding-bottom: 0.85rem;
+        gap: 0.6rem;
+        padding-bottom: 0.65rem;
         border-bottom: 1px solid var(--dp-navy-border);
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.1rem;
     }
     .dp-sb-logo {
         width: 34px;
@@ -212,15 +212,15 @@ st.markdown(
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: #94a3b8;
-        margin: 0.35rem 0 0.1rem 0;
+        margin: 0.25rem 0 0.05rem 0;
     }
 
-    /* Clean active doc mini-pill in sidebar */
+    /* Active doc mini-pill in sidebar */
     .dp-sb-doc-pill {
         background: var(--dp-navy-surface);
         border: 1px solid var(--dp-navy-border);
         border-radius: 10px;
-        padding: 0.6rem 0.75rem;
+        padding: 0.55rem 0.72rem;
         font-size: 0.77rem;
         color: #e2e8f0;
         line-height: 1.4;
@@ -232,16 +232,16 @@ st.markdown(
         margin-top: 2px;
     }
 
-    /* Polished compact file uploader inside sidebar */
+    /* Compact file uploader inside sidebar */
     section[data-testid="stSidebar"] [data-testid="stFileUploader"] {
-        margin-top: 0.1rem !important;
+        margin-top: 0.05rem !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
         background: var(--dp-navy-surface) !important;
         border: 1px dashed rgba(148, 163, 184, 0.35) !important;
         border-radius: 10px !important;
-        padding: 0.75rem 0.75rem !important;
-        gap: 0.45rem !important;
+        padding: 0.55rem 0.7rem !important;
+        gap: 0.35rem !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]:hover {
         border-color: #60a5fa !important;
@@ -262,25 +262,59 @@ st.markdown(
         color: #ffffff !important;
         font-size: 0.76rem !important;
         font-weight: 600 !important;
-        padding: 0.32rem 0.8rem !important;
+        padding: 0.3rem 0.75rem !important;
         border-radius: 7px !important;
     }
     section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {
         background: var(--dp-primary-dark) !important;
     }
 
+    /* Sidebar status badges — proper separation above expander */
+    .dp-sb-status-ok,
+    .dp-sb-status-warn {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 0.74rem;
+        font-weight: 600;
+        border-radius: 9px;
+        padding: 0.45rem 0.7rem;
+        margin-top: 0.15rem !important;
+        margin-bottom: 0.6rem !important;
+        position: relative;
+        z-index: 1;
+    }
+    .dp-sb-status-ok {
+        color: #86efac;
+        background: rgba(22, 163, 74, 0.14);
+        border: 1px solid rgba(74, 222, 128, 0.28);
+    }
+    .dp-sb-status-warn {
+        color: #fde68a;
+        background: rgba(217, 119, 6, 0.16);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
     /* Sidebar expander (for optional API key override) */
+    section[data-testid="stSidebar"] [data-testid="stExpander"] {
+        margin-top: 0.25rem !important;
+        position: relative;
+        z-index: 0;
+    }
     section[data-testid="stSidebar"] [data-testid="stExpander"],
     section[data-testid="stSidebar"] [data-testid="stExpander"] details {
         background: var(--dp-navy-surface) !important;
         border: 1px solid var(--dp-navy-border) !important;
         border-radius: 10px !important;
+        overflow: hidden !important;
     }
     section[data-testid="stSidebar"] [data-testid="stExpander"] details > summary,
     section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
         background: transparent !important;
         color: #e2e8f0 !important;
-        padding: 0.48rem 0.7rem !important;
+        padding: 0.5rem 0.72rem !important;
         font-size: 0.78rem !important;
         font-weight: 500 !important;
     }
@@ -290,20 +324,31 @@ st.markdown(
     }
     section[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
         background: transparent !important;
-        padding: 0.2rem 0.7rem 0.7rem 0.7rem !important;
+        padding: 0.25rem 0.72rem 0.68rem 0.72rem !important;
     }
 
-    /* Sidebar API text input */
-    section[data-testid="stSidebar"] [data-testid="stTextInput"] input {
+    /* Seamless dark styling for password input + eye icon button */
+    section[data-testid="stSidebar"] [data-testid="stTextInput"] > div,
+    section[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="input"],
+    section[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="base-input"] {
         background: rgba(15, 23, 42, 0.75) !important;
-        color: #f8fafc !important;
-        border: 1px solid rgba(148, 163, 184, 0.3) !important;
+        border: 1px solid rgba(148, 163, 184, 0.28) !important;
         border-radius: 8px !important;
-        padding: 0.4rem 0.65rem !important;
+        box-shadow: none !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stTextInput"] input {
+        background: transparent !important;
+        border: none !important;
+        color: #f8fafc !important;
+        padding: 0.38rem 0.6rem !important;
         font-size: 0.8rem !important;
     }
     section[data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder {
         color: #64748b !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stTextInput"] button {
+        background: transparent !important;
+        border: none !important;
     }
 
     /* Sidebar Clear button */
@@ -314,7 +359,7 @@ st.markdown(
         border-radius: 9px !important;
         font-size: 0.8rem !important;
         font-weight: 600 !important;
-        padding: 0.45rem 0.75rem !important;
+        padding: 0.42rem 0.75rem !important;
         transition: all 0.15s ease;
     }
     section[data-testid="stSidebar"] .stButton > button:hover {
@@ -323,43 +368,13 @@ st.markdown(
         color: #fecaca !important;
     }
 
-    /* Sidebar status badges */
-    .dp-sb-status-ok {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        width: 100%;
-        box-sizing: border-box;
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #86efac;
-        background: rgba(22, 163, 74, 0.14);
-        border: 1px solid rgba(74, 222, 128, 0.28);
-        border-radius: 9px;
-        padding: 0.42rem 0.7rem;
-    }
-    .dp-sb-status-warn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        width: 100%;
-        box-sizing: border-box;
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #fde68a;
-        background: rgba(217, 119, 6, 0.16);
-        border: 1px solid rgba(251, 191, 36, 0.3);
-        border-radius: 9px;
-        padding: 0.42rem 0.7rem;
-    }
-
     .dp-sb-footer {
-        font-size: 0.72rem;
+        font-size: 0.71rem;
         color: #64748b;
         text-align: center;
-        padding-top: 0.75rem;
+        padding-top: 0.5rem;
         border-top: 1px solid var(--dp-navy-border);
-        margin-top: 0.65rem;
+        margin-top: 0.35rem;
     }
     .dp-sb-footer strong {
         color: #cbd5e1;
@@ -1175,7 +1190,6 @@ with st.sidebar:
     st.divider()
     st.markdown('<div class="dp-sb-section">API Status</div>', unsafe_allow_html=True)
 
-    # Check Secrets/Env first before showing override input
     env_or_secret_key, env_source = get_api_key("")
     user_api_key = ""
 
@@ -1184,7 +1198,7 @@ with st.sidebar:
             f'<div class="dp-sb-status-ok">● Connected • {html.escape(env_source)}</div>',
             unsafe_allow_html=True,
         )
-        with st.expander("Use custom API key"):
+        with st.expander("Use custom API key", expanded=False):
             user_api_key = st.text_input(
                 "Gemini API Key",
                 type="password",
